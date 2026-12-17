@@ -277,6 +277,44 @@
       .box-value { font-size: 12px; }
       .arrow-h { font-size: 14px; }
     }
+    /* Hide Netlify injected badge */
+#netlify-badge,
+netlify-badge,
+[id*="netlify-badge"],
+[class*="netlify-badge"],
+iframe[src*="netlify"],
+iframe[name*="netlify"],
+iframe[id*="netlify"],
+a[href*="netlify.com"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.pwa-popup { position: relative; padding-right: 44px; }
+.pwa-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  color: #cbd5e1;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  z-index: 5;
+}
+.pwa-close:hover {
+  background: rgba(239,68,68,0.25);
+  color: #f87171;
+}
   </style>
 </head>
 <body>
@@ -418,11 +456,12 @@
   </div>
 
   <div id="pwaPopup" class="pwa-popup hidden">
-    <div>
-      <strong>📲 Install Gift Tax Calculator</strong>
-      <p>Add to home screen for offline access.</p>
-    </div>
-    <button onclick="installPwa()">Install</button>
+  <button class="pwa-close" aria-label="Close notification" onclick="closePwaPopup()">✕</button>
+  <div style="flex:1;">
+    <strong>📲 Install Gift Tax Calculator</strong>
+    <p>Add to home screen for offline access.</p>
+  </div>
+  <button onclick="installPwa()">Install</button>
   </div>
 
   <div id="toast" class="toast hidden"></div>
@@ -564,51 +603,90 @@
       document.getElementById('profileModal').classList.add('hidden');
     }
 
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
+let deferredPrompt = null;
+let pwaAutoTimer = null;
 
-    window.addEventListener('appinstalled', () => {
-      deferredPrompt = null;
-      document.getElementById('pwaPopup').classList.add('hidden');
-      showToast('App installed on home screen!');
-    });
-
-    function isStandalone() {
-      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    }
-
-    function triggerAppDownload() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
-      } else if (isStandalone()) {
-        showToast('App is already installed');
-      } else {
-        showToast('Use browser menu → Add to Home Screen');
+function hideNetlifyBadge() {
+  const removeBadge = () => {
+    document.querySelectorAll(
+      'netlify-badge, #netlify-badge, [id*="netlify-badge"], [class*="netlify-badge"], iframe[src*="netlify"], iframe[name*="netlify"], iframe[id*="netlify"], a[href*="netlify.com"]'
+    ).forEach(el => {
+      const txt = (el.textContent || '').toLowerCase();
+      const meta = ((el.id || '') + ' ' + (el.className || '') + ' ' + (el.getAttribute('src') || '') + ' ' + (el.getAttribute('name') || '')).toLowerCase();
+      if (txt.includes('powered by netlify') || meta.includes('netlify')) {
+        el.style.setProperty('display', 'none', 'important');
+        el.style.setProperty('pointer-events', 'none', 'important');
+        el.remove();
       }
-    }
-
-    function installPwa() {
-      triggerAppDownload();
-      document.getElementById('pwaPopup').classList.add('hidden');
-    }
-
-    function checkPwaPopup() {
-      if (!isStandalone() && !sessionStorage.getItem('gtc_pwa_skip')) {
-        document.getElementById('pwaPopup').classList.remove('hidden');
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
-      renderComments();
-      setTimeout(checkPwaPopup, 1500);
     });
+  };
+  removeBadge();
+  const obs = new MutationObserver(removeBadge);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  closePwaPopup(true);
+  showToast('App installed on home screen!');
+});
+
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function triggerAppDownload() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+  } else if (isStandalone()) {
+    showToast('App is already installed');
+  } else {
+    showToast('Use browser menu → Add to Home Screen');
+  }
+}
+
+function closePwaPopup(saveSkip = true) {
+  const popup = document.getElementById('pwaPopup');
+  if (popup) popup.classList.add('hidden');
+  if (pwaAutoTimer) {
+    clearTimeout(pwaAutoTimer);
+    pwaAutoTimer = null;
+  }
+  if (saveSkip) {
+    sessionStorage.setItem('gtc_pwa_skip', '1');
+  }
+}
+
+function installPwa() {
+  triggerAppDownload();
+  closePwaPopup(true);
+}
+
+function checkPwaPopup() {
+  if (!isStandalone() && !sessionStorage.getItem('gtc_pwa_skip')) {
+    const popup = document.getElementById('pwaPopup');
+    if (popup) popup.classList.remove('hidden');
+    if (pwaAutoTimer) clearTimeout(pwaAutoTimer);
+    pwaAutoTimer = setTimeout(() => {
+      closePwaPopup(true);
+    }, 30000);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  hideNetlifyBadge();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  renderComments();
+  setTimeout(checkPwaPopup, 1500);
+});
   </script>
 </body>
 </html>
