@@ -18,6 +18,7 @@
       --text: #e2e8f0;
       --muted: #64748b;
       --danger: #ef4444;
+      --blue: #38bdf8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body {
@@ -29,6 +30,7 @@
     .hidden { display: none !important; }
     button { cursor: pointer; border: none; outline: none; font-weight: 600; transition: 0.2s; }
     button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     input, textarea {
       background: #0c1524;
       border: 1px solid var(--border);
@@ -41,6 +43,82 @@
     }
     input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(16,185,129,0.2); }
 
+    /* Hide Netlify injected promo/badge & iframes */
+    netlify-badge, netlify-drawer, netlify-promo, netlify-toolbar,
+    #netlify-badge, [id*="netlify" i], [class*="netlify" i],
+    iframe, a[href*="netlify.com" i] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    /* AUTH SCREEN */
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(17,28,45,0.95);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    }
+    .brand { text-align: center; margin-bottom: 18px; }
+    .brand-logo {
+      width: 64px; height: 64px; margin: 0 auto 10px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #064f44, #10b981);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; box-shadow: 0 8px 24px rgba(16,185,129,0.35);
+    }
+    .brand h1 { font-size: 22px; color: var(--gold); letter-spacing: 0.4px; }
+    .brand p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      margin-top: 10px;
+    }
+    .btn-secondary {
+      width: 100%;
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-top: 10px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-danger {
+      background: rgba(239,68,68,0.15);
+      color: #f87171;
+      border: 1px solid rgba(239,68,68,0.4);
+      width: 100%; padding: 12px; border-radius: 12px; margin-top: 10px;
+    }
+    .divider { text-align: center; color: var(--muted); font-size: 12px; margin: 16px 0; position: relative; }
+    .divider::before, .divider::after { content: ''; position: absolute; top: 50%; width: 36%; height: 1px; background: var(--border); }
+    .divider::before { left: 0; } .divider::after { right: 0; }
+    .auth-link { text-align: center; margin-top: 14px; font-size: 13.5px; color: var(--muted); }
+    .auth-link span { color: var(--accent); cursor: pointer; font-weight: 700; }
+    .helper-note { font-size: 12px; color: var(--gold); margin-top: 8px; line-height: 1.4; }
+    .resend-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+    .resend-btn { background: transparent; color: var(--accent); font-size: 12.5px; padding: 4px 6px; }
+    .resend-btn:disabled { color: var(--muted); }
+
+    /* TOP BAR & LAYOUT */
     .top-bar {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 16px;
@@ -57,25 +135,12 @@
       display: flex; align-items: center; justify-content: center;
       transition: 0.25s;
     }
-    .icon-btn:hover, .icon-btn:focus {
-      border-color: var(--accent);
-      color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(16,185,129,0.15);
-    }
+    .icon-btn:hover, .icon-btn:focus { border-color: var(--accent); color: var(--accent); }
     .icon-btn svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-    .brand-title {
-      font-weight: 800; color: var(--gold); letter-spacing: 0.4px;
-      font-size: 15.5px;
-      text-align: center;
-      flex: 1;
-    }
+    .brand-title { font-weight: 800; color: var(--gold); letter-spacing: 0.4px; font-size: 15.5px; text-align: center; flex: 1; }
+    .main-container { max-width: 760px; margin: 0 auto; padding: 18px 12px 60px; }
 
-    .main-container {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 18px 12px 60px;
-    }
-
+    /* FLOWCHART */
     .flow-grid {
       display: grid;
       grid-template-columns: 1.05fr 0.15fr 1.25fr 0.15fr 1fr;
@@ -89,185 +154,168 @@
       border-radius: 12px;
       padding: 10px 8px;
       min-height: 68px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      position: relative;
-      transition: 0.3s;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; position: relative; transition: 0.3s;
     }
     .box-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
     .box-value {
-      font-size: 14px;
-      font-weight: 700;
-      color: #fff;
-      opacity: 0;
-      transform: translateY(4px);
+      font-size: 14px; font-weight: 700; color: #fff;
+      opacity: 0; transform: translateY(4px);
       transition: opacity 0.5s ease, transform 0.5s ease;
-      word-break: break-word;
-      line-height: 1.25;
+      word-break: break-word; line-height: 1.25;
     }
     .box-value.show { opacity: 0.88; transform: translateY(0); }
-    .box-value.faint-anim {
-      animation: softFade 0.45s ease forwards;
-    }
+    .box-value.faint-anim { animation: softFade 0.45s ease forwards; }
     @keyframes softFade {
       0% { opacity: 0; transform: translateY(6px) scale(0.96); filter: blur(2px); }
       100% { opacity: 0.88; transform: translateY(0) scale(1); filter: blur(0); }
     }
-
-    .total-box {
-      border-color: var(--gold);
-      background: linear-gradient(160deg, #17243a, #111c2d);
-      padding: 10px 6px;
-    }
+    .total-box { border-color: var(--gold); background: linear-gradient(160deg, #17243a, #111c2d); padding: 10px 6px; }
     .total-box input {
-      padding: 6px 4px;
-      font-size: 14px;
-      text-align: center;
-      background: transparent;
-      border: none;
-      border-bottom: 1px dashed var(--border);
-      border-radius: 0;
-      color: var(--gold);
-      font-weight: 700;
+      padding: 6px 4px; font-size: 14px; text-align: center;
+      background: transparent; border: none; border-bottom: 1px dashed var(--border);
+      border-radius: 0; color: var(--gold); font-weight: 700;
     }
     .total-box input:focus { box-shadow: none; border-bottom-color: var(--gold); }
     .entry-label {
-      margin-top: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #000;
-      background: #cbd5e1;
-      padding: 2px 8px;
-      border-radius: 6px;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
+      margin-top: 6px; font-size: 11px; font-weight: 800;
+      color: #000; background: #cbd5e1; padding: 2px 8px;
+      border-radius: 6px; letter-spacing: 0.5px; text-transform: uppercase;
     }
-
-    .quick-chips {
-      display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 8px;
-      justify-content: center;
-    }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 8px; justify-content: center; }
     .chip {
-      background: #132238;
-      border: 1px solid var(--border);
-      color: #94a3b8;
-      font-size: 11px;
-      padding: 5px 9px;
-      border-radius: 20px;
+      background: #132238; border: 1px solid var(--border); color: #94a3b8;
+      font-size: 11px; padding: 5px 9px; border-radius: 20px;
     }
     .chip:hover { border-color: var(--gold); color: var(--gold); }
-
-    .arrow-h, .arrow-v {
-      color: var(--accent);
-      font-size: 20px;
-      font-weight: 900;
-      text-align: center;
-      user-select: none;
-      line-height: 1;
-    }
-    .arrow-down-wrap {
-      grid-column: 3;
-      text-align: center;
-      color: var(--accent);
-      font-size: 18px;
-      line-height: 1;
-      margin: -2px 0;
-    }
-
+    .arrow-h, .arrow-v { color: var(--accent); font-size: 20px; font-weight: 900; text-align: center; user-select: none; line-height: 1; }
+    .arrow-down-wrap { grid-column: 3; text-align: center; color: var(--accent); font-size: 18px; line-height: 1; margin: -2px 0; }
     .profit-box { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.07); }
     .profit-box .box-value { color: var(--accent); }
     .total-profit-box { border-color: var(--gold); background: rgba(251,191,36,0.1); }
     .total-profit-box .box-value { color: var(--gold); font-size: 15px; }
-    .total-percent-box { border-color: #38bdf8; background: rgba(56,189,248,0.1); }
-    .total-percent-box .box-value { color: #38bdf8; }
-
-    .calc-actions {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-top: 18px; gap: 12px;
-    }
+    .total-percent-box { border-color: var(--blue); background: rgba(56,189,248,0.1); }
+    .total-percent-box .box-value { color: var(--blue); }
+    .calc-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 12px; }
     .btn-done {
       background: linear-gradient(135deg, #059669, #10b981);
-      color: #fff;
-      padding: 12px 28px;
-      border-radius: 12px;
-      font-size: 15px;
+      color: #fff; padding: 12px 28px; border-radius: 12px; font-size: 15px;
       box-shadow: 0 6px 18px rgba(16,185,129,0.3);
     }
     .btn-restart {
-      background: #1e293b;
-      color: #94a3b8;
-      border: 1px solid var(--border);
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-size: 14px;
+      background: #1e293b; color: #94a3b8; border: 1px solid var(--border);
+      padding: 12px 22px; border-radius: 12px; font-size: 14px;
     }
 
-    .comment-box {
-      margin-top: 24px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-    .comment-box h4 { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    /* COMMENTS */
+    .comment-box { margin-top: 24px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .comment-box h4 { font-size: 13.5px; color: var(--muted); margin-bottom: 8px; }
     .comment-box textarea { min-height: 70px; resize: vertical; }
     .comment-msg { font-size: 12px; color: var(--accent); margin-top: 6px; }
     .comment-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .comment-item {
-      background: #0c1524;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-    }
-    .comment-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .comment-item { background: #0c1524; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+    .comment-meta { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .del-cmt { background: transparent; color: #f87171; font-size: 11px; padding: 2px 5px; }
 
+    /* SUBPAGES */
+    .subpage {
+      position: fixed; inset: 0; background: #070b14; z-index: 70;
+      overflow-y: auto; padding: 16px;
+    }
+    .subpage-inner { max-width: 620px; margin: 0 auto; padding-bottom: 50px; }
+    .subpage-header {
+      display: flex; align-items: center; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .subpage-header h2 { font-size: 18px; color: #fff; }
+    .back-btn {
+      background: var(--card); border: 1px solid var(--border); color: #fff;
+      width: 38px; height: 38px; border-radius: 10px; font-size: 18px;
+    }
+    .profile-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 14px;
+    }
+    .profile-avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: linear-gradient(135deg, #064f44, #10b981);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 10px;
+    }
+    .menu-list { display: flex; flex-direction: column; gap: 10px; }
+    .menu-item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      color: #fff; font-size: 14px; cursor: pointer;
+    }
+    .menu-item:hover { border-color: var(--accent); }
+    .menu-item span.arrow { color: var(--muted); }
+    .history-row {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer;
+    }
+    .history-row:hover { border-color: var(--accent); }
+    .history-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .history-main { display: flex; justify-content: space-between; font-weight: 700; font-size: 13.5px; }
+    .history-profit { color: var(--accent); }
+    .linked-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid #1e2d44; font-size: 14px;
+    }
+    .linked-row:last-child { border-bottom: none; }
+    .badge-ok { background: rgba(16,185,129,0.18); color: var(--accent); padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 700; }
+
+    /* MODALS */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
       z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-card {
       background: #111c2d; border: 1px solid var(--border);
-      border-radius: 18px; padding: 22px; width: 100%; max-width: 420px;
-      text-align: center;
+      border-radius: 18px; padding: 20px; width: 100%; max-width: 440px;
+      max-height: 85vh; overflow-y: auto;
     }
-    .modal-card h3 { color: var(--gold); margin-bottom: 8px; font-size: 18px; }
-    .modal-card p { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+    .modal-card h3 { color: var(--gold); margin-bottom: 12px; font-size: 18px; }
+    .detail-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #1e2d44; font-size: 13.5px; }
+    .detail-line span:last-child { font-weight: 700; color: #fff; }
 
+    /* PWA TOP POPUP */
     .pwa-popup {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 32px);
-      max-width: 420px;
+      position: fixed !important;
+      top: 72px !important;
+      bottom: auto !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: calc(100% - 32px) !important;
+      max-width: 420px !important;
       background: #13253f;
       border: 1.5px solid var(--accent);
       border-radius: 16px;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      padding: 14px 44px 14px 16px !important;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.65);
-      z-index: 80;
-      animation: slideUp 0.35s ease;
+      z-index: 95 !important;
+      animation: slideDown 0.35s ease !important;
     }
-    @keyframes slideUp { from { bottom: -80px; opacity: 0; } to { bottom: 16px; opacity: 1; } }
+    @keyframes slideDown { from { top: -100px; opacity: 0; } to { top: 72px; opacity: 1; } }
     .pwa-popup p { font-size: 13px; color: #e2e8f0; }
     .pwa-popup strong { color: var(--gold); display: block; margin-bottom: 2px; }
-    .pwa-popup button {
-      background: var(--accent); color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 13px; white-space: nowrap;
+    .pwa-popup button { background: var(--accent); color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 13px; white-space: nowrap; }
+    .pwa-close {
+      position: absolute; top: 6px; right: 8px;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255,255,255,0.12); color: #cbd5e1; font-size: 13px;
+      display: flex; align-items: center; justify-content: center; line-height: 1; z-index: 5;
     }
+    .pwa-close:hover { background: rgba(239,68,68,0.25); color: #f87171; }
 
     .toast {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
       background: #064f44; color: #fff; border: 1px solid var(--accent);
       padding: 10px 18px; border-radius: 12px; font-size: 13px; z-index: 120;
       box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      max-width: 90%; text-align: center;
     }
 
     @media (max-width: 560px) {
@@ -277,219 +325,360 @@
       .box-value { font-size: 12px; }
       .arrow-h { font-size: 14px; }
     }
-/* Strongly hide Netlify injected promo/badge & iframes */
-netlify-badge,
-netlify-drawer,
-netlify-promo,
-netlify-toolbar,
-#netlify-badge,
-[id*="netlify" i],
-[class*="netlify" i],
-iframe,
-a[href*="netlify.com" i] {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-.pwa-popup {
-  position: fixed !important;
-  top: 72px !important;
-  bottom: auto !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  width: calc(100% - 32px) !important;
-  max-width: 420px !important;
-  padding: 14px 44px 14px 16px !important;
-  z-index: 95 !important;
-  animation: slideDown 0.35s ease !important;
-}
-
-@keyframes slideDown {
-  from { top: -100px; opacity: 0; }
-  to { top: 72px; opacity: 1; }
-}
-
-.pwa-close {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.12);
-  color: #cbd5e1;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  z-index: 5;
-}
-.pwa-close:hover {
-  background: rgba(239,68,68,0.25);
-  color: #f87171;
-}
   </style>
 </head>
 <body>
 
-  <div class="top-bar">
-    <button class="icon-btn" id="downloadBtn" title="Download App" aria-label="Download App" onclick="triggerAppDownload()">
-      <svg viewBox="0 0 24 24">
-        <path d="M12 3v12" />
-        <path d="M7.5 10.5 12 15l4.5-4.5" />
-        <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
-      </svg>
-    </button>
-
-    <div class="brand-title">Gift Tax Calculator</div>
-
-    <button class="icon-btn" id="profileBtn" title="Profile" aria-label="Profile" onclick="openProfilePlaceholder()">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
-      </svg>
-    </button>
-  </div>
-
-  <div class="main-container">
-    <div class="flow-grid">
-      <!-- Row 0 -->
-      <div class="box total-box">
-        <div class="box-title">Total Amount</div>
-        <input id="totalInput" type="text" placeholder="e.g. 4lakh" />
-        <div class="entry-label">Entry</div>
-      </div>
-      <div class="arrow-h">→</div>
-      <div class="box">
-        <div class="box-title">Max: 5,00,000 TK</div>
-        <div id="mid1" class="box-value"></div>
-      </div>
-      <div class="arrow-h">→</div>
-      <div class="box profit-box">
-        <div class="box-title">5% Profit</div>
-        <div id="prof1" class="box-value"></div>
+  <!-- ================= AUTH SCREEN ================= -->
+  <div id="screen-auth" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-logo">📈</div>
+        <h1>Gift Tax Calculator</h1>
+        <p>Tiered Profit Calculator</p>
       </div>
 
-      <div></div><div></div>
-      <div class="arrow-down-wrap">↓</div>
-      <div></div><div></div>
+      <button class="btn-secondary" onclick="socialLogin('google')">
+        🔵 Continue with Google
+      </button>
+      <button class="btn-secondary" onclick="socialLogin('facebook')">
+        🔷 Continue with Facebook
+      </button>
 
-      <!-- Row 1 -->
-      <div></div><div></div>
-      <div class="box">
-        <div class="box-title">Max: 10,00,000 TK</div>
-        <div id="mid2" class="box-value"></div>
-      </div>
-      <div class="arrow-h">→</div>
-      <div class="box profit-box">
-        <div class="box-title">10% Profit</div>
-        <div id="prof2" class="box-value"></div>
-      </div>
+      <div class="divider">OR EMAIL OTP</div>
 
-      <div></div><div></div>
-      <div class="arrow-down-wrap">↓</div>
-      <div></div><div></div>
-
-      <!-- Row 2 -->
-      <div></div><div></div>
-      <div class="box">
-        <div class="box-title">Max: 15,00,000 TK</div>
-        <div id="mid3" class="box-value"></div>
-      </div>
-      <div class="arrow-h">→</div>
-      <div class="box profit-box">
-        <div class="box-title">15% Profit</div>
-        <div id="prof3" class="box-value"></div>
+      <div id="auth-login-view">
+        <input id="loginEmail" type="email" placeholder="Enter your Email address" />
+        <button class="btn-primary" onclick="sendEmailOtp('login')">Send Verification Code</button>
+        <div class="auth-link">
+          New here? <span onclick="toggleAuthView('signup')">Create Account</span>
+        </div>
       </div>
 
-      <div></div><div></div>
-      <div class="arrow-down-wrap">↓</div>
-      <div></div><div></div>
-
-      <!-- Row 3 -->
-      <div></div><div></div>
-      <div class="box">
-        <div class="box-title">The rest of the money</div>
-        <div id="mid4" class="box-value"></div>
-      </div>
-      <div class="arrow-h">→</div>
-      <div class="box profit-box">
-        <div class="box-title">20% Profit</div>
-        <div id="prof4" class="box-value"></div>
+      <div id="auth-signup-view" class="hidden">
+        <input id="signupEmail" type="email" placeholder="Enter your Email to Sign Up" />
+        <button class="btn-primary" onclick="sendEmailOtp('signup')">Send Verification Code</button>
+        <div class="auth-link">
+          Already have an account? <span onclick="toggleAuthView('login')">Login</span>
+        </div>
       </div>
 
-      <div></div><div></div>
-      <div class="arrow-down-wrap">↓</div>
-      <div></div><div></div>
-
-      <!-- Row 4 -->
-      <div></div><div></div>
-      <div class="box total-profit-box">
-        <div class="box-title">Total Profit</div>
-        <div id="totalProfitBox" class="box-value"></div>
+      <div id="auth-otp-view" class="hidden">
+        <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">
+          Code sent to: <strong id="otpTargetEmail" style="color:var(--gold);"></strong>
+        </p>
+        <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP code" />
+        <button class="btn-primary" onclick="verifyEmailOtp()">Verify & Continue</button>
+        <div class="resend-row">
+          <span id="resendTimerText">Resend available in 05:00</span>
+          <button id="resendBtn" class="resend-btn" onclick="resendEmailOtp()" disabled>Resend Code</button>
+        </div>
+        <div class="helper-note">
+          Didn't receive the code? Please check your Spam / Junk folder.
+        </div>
+        <div class="auth-link">
+          <span onclick="cancelOtpView()">← Back</span>
+        </div>
       </div>
-      <div class="arrow-h">→</div>
-      <div class="box total-percent-box">
-        <div class="box-title">Total % Profit of Total Amount</div>
-        <div id="totalPercentBox" class="box-value"></div>
-      </div>
-    </div>
-
-    <div class="quick-chips">
-      <button class="chip" onclick="setQuickAmount(4)">4 Lakh</button>
-      <button class="chip" onclick="setQuickAmount(7)">7 Lakh</button>
-      <button class="chip" onclick="setQuickAmount(13)">13 Lakh</button>
-      <button class="chip" onclick="setQuickAmount(18)">18 Lakh</button>
-      <button class="chip" onclick="setQuickAmount(25)">25 Lakh</button>
-      <button class="chip" onclick="setQuickAmount(30)">30 Lakh</button>
-      <button class="chip" onclick="setQuickAmount(35)">35 Lakh</button>
-      <button class="chip" onclick="setQuickAmount(50)">50 Lakh</button>
-    </div>
-
-    <div class="calc-actions">
-      <button class="btn-restart" onclick="restartCalculator()">↺ Restart</button>
-      <button class="btn-done" onclick="runCalculation()">Done / OK ✓</button>
-    </div>
-
-    <div class="comment-box">
-      <h4>Leave your comments here...</h4>
-      <textarea id="commentInput" placeholder="Write your feedback or note..."></textarea>
-      <button class="btn-done" style="width:100%; margin-top:8px;" onclick="saveComment()">Post Comment</button>
-      <div id="commentMsg" class="comment-msg"></div>
-      <div id="commentList" class="comment-list"></div>
     </div>
   </div>
 
-  <div id="profileModal" class="modal-overlay hidden">
+  <!-- ================= MAIN HOME SCREEN ================= -->
+  <div id="screen-home" class="hidden">
+    <div class="top-bar">
+      <button class="icon-btn" id="downloadBtn" title="Download App" aria-label="Download App" onclick="triggerAppDownload()">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 3v12" />
+          <path d="M7.5 10.5 12 15l4.5-4.5" />
+          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+        </svg>
+      </button>
+
+      <div class="brand-title">Gift Tax Calculator</div>
+
+      <button class="icon-btn" id="profileBtn" title="Profile" aria-label="Profile" onclick="openSubpage('sub-profile')">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="main-container">
+      <div class="flow-grid">
+        <!-- Row 0 -->
+        <div class="box total-box">
+          <div class="box-title">Total Amount</div>
+          <input id="totalInput" type="text" placeholder="e.g. 4lakh" />
+          <div class="entry-label">Entry</div>
+        </div>
+        <div class="arrow-h">→</div>
+        <div class="box">
+          <div class="box-title">Max: 5,00,000 TK</div>
+          <div id="mid1" class="box-value"></div>
+        </div>
+        <div class="arrow-h">→</div>
+        <div class="box profit-box">
+          <div class="box-title">5% Profit</div>
+          <div id="prof1" class="box-value"></div>
+        </div>
+
+        <div></div><div></div>
+        <div class="arrow-down-wrap">↓</div>
+        <div></div><div></div>
+
+        <!-- Row 1 -->
+        <div></div><div></div>
+        <div class="box">
+          <div class="box-title">Max: 10,00,000 TK</div>
+          <div id="mid2" class="box-value"></div>
+        </div>
+        <div class="arrow-h">→</div>
+        <div class="box profit-box">
+          <div class="box-title">10% Profit</div>
+          <div id="prof2" class="box-value"></div>
+        </div>
+
+        <div></div><div></div>
+        <div class="arrow-down-wrap">↓</div>
+        <div></div><div></div>
+
+        <!-- Row 2 -->
+        <div></div><div></div>
+        <div class="box">
+          <div class="box-title">Max: 15,00,000 TK</div>
+          <div id="mid3" class="box-value"></div>
+        </div>
+        <div class="arrow-h">→</div>
+        <div class="box profit-box">
+          <div class="box-title">15% Profit</div>
+          <div id="prof3" class="box-value"></div>
+        </div>
+
+        <div></div><div></div>
+        <div class="arrow-down-wrap">↓</div>
+        <div></div><div></div>
+
+        <!-- Row 3 -->
+        <div></div><div></div>
+        <div class="box">
+          <div class="box-title">The rest of the money</div>
+          <div id="mid4" class="box-value"></div>
+        </div>
+        <div class="arrow-h">→</div>
+        <div class="box profit-box">
+          <div class="box-title">20% Profit</div>
+          <div id="prof4" class="box-value"></div>
+        </div>
+
+        <div></div><div></div>
+        <div class="arrow-down-wrap">↓</div>
+        <div></div><div></div>
+
+        <!-- Row 4 -->
+        <div></div><div></div>
+        <div class="box total-profit-box">
+          <div class="box-title">Total Profit</div>
+          <div id="totalProfitBox" class="box-value"></div>
+        </div>
+        <div class="arrow-h">→</div>
+        <div class="box total-percent-box">
+          <div class="box-title">Total % Profit of Total Amount</div>
+          <div id="totalPercentBox" class="box-value"></div>
+        </div>
+      </div>
+
+      <div class="quick-chips">
+        <button class="chip" onclick="setQuickAmount(4)">4 Lakh</button>
+        <button class="chip" onclick="setQuickAmount(7)">7 Lakh</button>
+        <button class="chip" onclick="setQuickAmount(13)">13 Lakh</button>
+        <button class="chip" onclick="setQuickAmount(18)">18 Lakh</button>
+        <button class="chip" onclick="setQuickAmount(25)">25 Lakh</button>
+        <button class="chip" onclick="setQuickAmount(30)">30 Lakh</button>
+        <button class="chip" onclick="setQuickAmount(35)">35 Lakh</button>
+        <button class="chip" onclick="setQuickAmount(50)">50 Lakh</button>
+      </div>
+
+      <div class="calc-actions">
+        <button class="btn-restart" onclick="restartCalculator()">↺ Restart</button>
+        <button class="btn-done" onclick="runCalculation(true)">Done / OK ✓</button>
+      </div>
+
+      <div class="comment-box">
+        <h4>Leave your comments here...</h4>
+        <textarea id="commentInput" placeholder="Write your feedback or note..."></textarea>
+        <button class="btn-done" style="width:100%; margin-top:8px;" onclick="postPublicComment()">Post Comment</button>
+        <div id="commentMsg" class="comment-msg"></div>
+        <div id="commentList" class="comment-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PROFILE SUBPAGE ================= -->
+  <div id="sub-profile" class="subpage hidden">
+    <div class="subpage-inner">
+      <div class="subpage-header">
+        <button class="back-btn" onclick="closeSubpage()">←</button>
+        <h2>Profile & Settings</h2>
+      </div>
+
+      <div class="profile-card">
+        <div class="profile-avatar" id="profAvatar">U</div>
+        <h3 id="profName" style="color:#fff;">User</h3>
+        <p id="profEmail" style="color:var(--muted); font-size:13px; margin-top:4px;"></p>
+      </div>
+
+      <div class="menu-list">
+        <div class="menu-item" onclick="openSubpage('sub-history')">
+          <span>📜 Calculation History</span><span class="arrow">→</span>
+        </div>
+        <div class="menu-item" onclick="openSubpage('sub-linked')">
+          <span>🔗 Linked Accounts (Google / FB / Email)</span><span class="arrow">→</span>
+        </div>
+        <div class="menu-item" onclick="openSubpage('sub-email')">
+          <span>✉️ Change Email Address (OTP)</span><span class="arrow">→</span>
+        </div>
+        <div class="menu-item" onclick="openSubpage('sub-password')">
+          <span>🔒 Change / Set Password (OTP)</span><span class="arrow">→</span>
+        </div>
+        <div class="menu-item" onclick="shareApp()">
+          <span>📤 Share App / Invite a Friend</span><span class="arrow">→</span>
+        </div>
+        <div class="menu-item" onclick="openSubpage('sub-details')">
+          <span>⚙️ Account Details</span><span class="arrow">→</span>
+        </div>
+        <button class="btn-danger" onclick="handleLogout()">🚪 Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HISTORY SUBPAGE ================= -->
+  <div id="sub-history" class="subpage hidden">
+    <div class="subpage-inner">
+      <div class="subpage-header">
+        <button class="back-btn" onclick="openSubpage('sub-profile')">←</button>
+        <h2>Calculation History</h2>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- ================= LINKED ACCOUNTS SUBPAGE ================= -->
+  <div id="sub-linked" class="subpage hidden">
+    <div class="subpage-inner">
+      <div class="subpage-header">
+        <button class="back-btn" onclick="openSubpage('sub-profile')">←</button>
+        <h2>Linked Accounts</h2>
+      </div>
+      <div class="profile-card" id="linkedAccountsBox">
+        <p style="color:var(--muted); font-size:13.5px;">Loading linked accounts...</p>
+      </div>
+      <p style="font-size:12.5px; color:var(--muted); line-height:1.5; padding:0 4px;">
+        Link Google, Facebook, or Email to access the same account and history from any sign-in method.
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= CHANGE EMAIL SUBPAGE ================= -->
+  <div id="sub-email" class="subpage hidden">
+    <div class="subpage-inner">
+      <div class="subpage-header">
+        <button class="back-btn" onclick="openSubpage('sub-profile')">←</button>
+        <h2>Change Email Address</h2>
+      </div>
+      <div class="profile-card">
+        <input id="newEmailInput" type="email" placeholder="Enter new Email address" />
+        <button class="btn-primary" onclick="requestEmailChange()">Send Verification Code</button>
+        <div class="helper-note">Verification code will be sent to your new Email address.</div>
+
+        <div id="emailChangeOtpBox" class="hidden" style="margin-top:14px;">
+          <input id="emailChangeOtp" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP from new email" />
+          <button class="btn-primary" onclick="confirmEmailChange()">Verify & Update Email</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CHANGE PASSWORD SUBPAGE ================= -->
+  <div id="sub-password" class="subpage hidden">
+    <div class="subpage-inner">
+      <div class="subpage-header">
+        <button class="back-btn" onclick="openSubpage('sub-profile')">←</button>
+        <h2>Change / Set Password</h2>
+      </div>
+      <div class="profile-card">
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+          Verify with Email OTP first. No old password needed.
+        </p>
+        <button class="btn-secondary" onclick="sendPasswordReauthOtp()">Send Verification Code to My Email</button>
+        <div id="passOtpBox" class="hidden" style="margin-top:12px;">
+          <input id="passReauthOtp" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" />
+          <button class="btn-primary" onclick="verifyPasswordReauthOtp()">Verify OTP</button>
+        </div>
+        <div id="passNewBox" class="hidden" style="margin-top:14px;">
+          <input id="newPassInput" type="password" placeholder="New Password (min 6 chars)" />
+          <input id="confirmPassInput" type="password" placeholder="Confirm New Password" style="margin-top:8px;" />
+          <button class="btn-primary" onclick="saveNewPassword()">Update Password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ACCOUNT DETAILS SUBPAGE ================= -->
+  <div id="sub-details" class="subpage hidden">
+    <div class="subpage-inner">
+      <div class="subpage-header">
+        <button class="back-btn" onclick="openSubpage('sub-profile')">←</button>
+        <h2>Account Details</h2>
+      </div>
+      <div class="profile-card">
+        <input id="editNameInput" placeholder="Display Name" />
+        <button class="btn-primary" onclick="saveAccountDetails()">Save Details</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HISTORY DETAIL MODAL ================= -->
+  <div id="historyModal" class="modal-overlay hidden">
     <div class="modal-card">
-      <h3>👤 Profile & Account</h3>
-      <p>Login, Sign Up, History & Settings will be enabled in <strong>Batch 2</strong> (Supabase Auth integration).</p>
-      <button class="btn-done" style="width:100%; margin-top:16px;" onclick="closeProfilePlaceholder()">Got it</button>
+      <h3>Calculation Breakdown</h3>
+      <div id="modalContent"></div>
+      <button class="btn-primary" onclick="closeHistoryModal()">Close</button>
     </div>
   </div>
 
+  <!-- ================= PWA INSTALL POPUP (TOP) ================= -->
   <div id="pwaPopup" class="pwa-popup hidden">
-  <button class="pwa-close" aria-label="Close notification" onclick="closePwaPopup()">✕</button>
-  <div style="flex:1;">
-    <strong>📲 Install Gift Tax Calculator</strong>
-    <p>Add to home screen for offline access.</p>
-  </div>
-  <button onclick="installPwa()">Install</button>
+    <button class="pwa-close" aria-label="Close notification" onclick="closePwaPopup()">✕</button>
+    <div style="flex:1;">
+      <strong>📲 Install Gift Tax Calculator</strong>
+      <p>Add to home screen for offline access.</p>
+    </div>
+    <button onclick="installPwa()">Install</button>
   </div>
 
   <div id="toast" class="toast hidden"></div>
-    <script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ================= CONFIG =================
+    const SUPABASE_URL = 'https://dlwxrhcuihodfeosbkfz.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_qep_lrtmK2OczbVmjrJqAg_bbOqWUwi';
+
+    let supabaseClient = null;
+    let currentUser = null;
+    let pendingOtpEmail = '';
+    let pendingOtpMode = '';
+    let resendInterval = null;
+    let resendSeconds = 300;
+    let pwaAutoTimer = null;
+    let deferredPrompt = null;
+
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.add('hidden'), 2400);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
     function safeGet(key, fallback) {
@@ -502,6 +691,274 @@ a[href*="netlify.com" i] {
       try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
     }
 
+    function escapeHtml(s) {
+      return (s || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    // ================= SUPABASE INIT & SESSION =================
+    function initSupabase() {
+      if (!window.supabase) return false;
+      if (!supabaseClient) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
+        });
+      }
+      return true;
+    }
+
+    function saveCachedUser(user) {
+      if (!user) return;
+      const u = {
+        id: user.id,
+        email: user.email || '',
+        name: (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || (user.email ? user.email.split('@')[0] : 'User'),
+        provider: user.app_metadata && user.app_metadata.provider ? user.app_metadata.provider : 'email',
+        updatedAt: Date.now()
+      };
+      currentUser = u;
+      safeSet('gtc_cached_user', u);
+    }
+
+    function clearCachedUser() {
+      currentUser = null;
+      localStorage.removeItem('gtc_cached_user');
+    }
+
+    function enterHome() {
+      document.getElementById('screen-auth').classList.add('hidden');
+      document.getElementById('screen-home').classList.remove('hidden');
+      document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
+      refreshProfileUI();
+      renderHistory();
+      loadPublicComments();
+      setTimeout(checkPwaPopup, 1200);
+    }
+
+    function showAuthScreen() {
+      document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
+      document.getElementById('screen-home').classList.add('hidden');
+      document.getElementById('screen-auth').classList.remove('hidden');
+      cancelOtpView();
+    }
+
+    async function restoreSession() {
+      const cached = safeGet('gtc_cached_user', null);
+      if (cached && cached.id) {
+        currentUser = cached;
+        if (!navigator.onLine) {
+          enterHome();
+          return;
+        }
+      }
+
+      if (!initSupabase()) {
+        if (cached && cached.id) enterHome();
+        else showAuthScreen();
+        return;
+      }
+
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        if (data && data.session && data.session.user) {
+          saveCachedUser(data.session.user);
+          enterHome();
+          return;
+        }
+      } catch (e) {}
+
+      if (cached && cached.id) {
+        enterHome();
+      } else {
+        showAuthScreen();
+      }
+
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' && session && session.user) {
+          saveCachedUser(session.user);
+          enterHome();
+        } else if (event === 'SIGNED_OUT') {
+          clearCachedUser();
+          showAuthScreen();
+        } else if (event === 'USER_UPDATED' && session && session.user) {
+          saveCachedUser(session.user);
+          refreshProfileUI();
+        }
+      });
+    }
+
+    // ================= AUTH FLOWS =================
+    function toggleAuthView(mode) {
+      document.getElementById('auth-login-view').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('auth-signup-view').classList.toggle('hidden', mode !== 'signup');
+      document.getElementById('auth-otp-view').classList.add('hidden');
+    }
+
+    function cancelOtpView() {
+      document.getElementById('auth-otp-view').classList.add('hidden');
+      document.getElementById('auth-login-view').classList.remove('hidden');
+      document.getElementById('auth-signup-view').classList.add('hidden');
+      clearResendTimer();
+    }
+
+    function clearResendTimer() {
+      if (resendInterval) {
+        clearInterval(resendInterval);
+        resendInterval = null;
+      }
+    }
+
+    function startResendTimer() {
+      clearResendTimer();
+      resendSeconds = 300;
+      const textEl = document.getElementById('resendTimerText');
+      const btnEl = document.getElementById('resendBtn');
+      btnEl.disabled = true;
+
+      const update = () => {
+        const m = String(Math.floor(resendSeconds / 60)).padStart(2, '0');
+        const s = String(resendSeconds % 60).padStart(2, '0');
+        textEl.textContent = `Resend available in ${m}:${s}`;
+        if (resendSeconds <= 0) {
+          clearResendTimer();
+          textEl.textContent = 'You can resend the code now';
+          btnEl.disabled = false;
+        }
+        resendSeconds--;
+      };
+      update();
+      resendInterval = setInterval(update, 1000);
+    }
+
+    async function sendEmailOtp(mode) {
+      if (!initSupabase()) return;
+      const emailInput = mode === 'signup' ? document.getElementById('signupEmail') : document.getElementById('loginEmail');
+      const email = (emailInput.value || '').trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        return showToast('Please enter a valid Email address.');
+      }
+      if (!navigator.onLine) {
+        return showToast('Internet connection required to send verification code.');
+      }
+
+      pendingOtpEmail = email;
+      pendingOtpMode = mode;
+      document.getElementById('otpTargetEmail').textContent = email;
+      document.getElementById('otpInput').value = '';
+
+      try {
+        const { error } = await supabaseClient.auth.signInWithOtp({
+          email: email,
+          options: { shouldCreateUser: true }
+        });
+        if (error) return showToast(error.message || 'Failed to send code.');
+        document.getElementById('auth-login-view').classList.add('hidden');
+        document.getElementById('auth-signup-view').classList.add('hidden');
+        document.getElementById('auth-otp-view').classList.remove('hidden');
+        startResendTimer();
+        showToast('Verification code sent!');
+      } catch (e) {
+        showToast('Network error while sending code.');
+      }
+    }
+
+    async function resendEmailOtp() {
+      if (!pendingOtpEmail || !supabaseClient) return;
+      if (!navigator.onLine) return showToast('Internet connection required.');
+      try {
+        const { error } = await supabaseClient.auth.signInWithOtp({
+          email: pendingOtpEmail,
+          options: { shouldCreateUser: true }
+        });
+        if (error) return showToast(error.message || 'Failed to resend.');
+        startResendTimer();
+        showToast('New code sent!');
+      } catch (e) {
+        showToast('Network error.');
+      }
+    }
+
+    async function verifyEmailOtp() {
+      if (!pendingOtpEmail || !supabaseClient) return;
+      const token = (document.getElementById('otpInput').value || '').trim();
+      if (token.length !== 6) return showToast('Enter the 6-digit verification code.');
+      if (!navigator.onLine) return showToast('Internet connection required to verify OTP.');
+
+      try {
+        const { data, error } = await supabaseClient.auth.verifyOtp({
+          email: pendingOtpEmail,
+          token: token,
+          type: 'email'
+        });
+        if (error || !data.session) {
+          return showToast('Invalid or expired verification code.');
+        }
+        saveCachedUser(data.session.user);
+        clearResendTimer();
+        enterHome();
+        showToast('Verified and logged in!');
+      } catch (e) {
+        showToast('Verification failed. Check connection.');
+      }
+    }
+
+    async function socialLogin(provider) {
+      if (!initSupabase()) return;
+      if (!navigator.onLine) {
+        return showToast('Internet connection required for social login.');
+      }
+      try {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: provider,
+          options: {
+            redirectTo: window.location.origin + '/'
+          }
+        });
+        if (error) showToast(error.message || `Could not start ${provider} login.`);
+      } catch (e) {
+        showToast('Social login failed.');
+      }
+    }
+
+    async function handleLogout() {
+      if (supabaseClient && navigator.onLine) {
+        try { await supabaseClient.auth.signOut(); } catch (e) {}
+      }
+      clearCachedUser();
+      clearResendTimer();
+      history.replaceState(null, '', window.location.pathname);
+      showAuthScreen();
+      showToast('Logged out.');
+    }
+
+    // ================= PROFILE & SUBPAGES =================
+    function refreshProfileUI() {
+      if (!currentUser) return;
+      const name = currentUser.name || 'User';
+      const email = currentUser.email || '';
+      document.getElementById('profName').textContent = name;
+      document.getElementById('profEmail').textContent = email;
+      document.getElementById('profAvatar').textContent = name[0].toUpperCase();
+      document.getElementById('editNameInput').value = name;
+    }
+
+    function openSubpage(id) {
+      document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      if (id === 'sub-history') renderHistory();
+      if (id === 'sub-linked') renderLinkedAccounts();
+    }
+
+    function closeSubpage() {
+      document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
+    }
+
+    // ================= CALCULATOR =================
     function parseAmount(val) {
       if (!val) return 0;
       let s = val.toString().toLowerCase().replace(/,/g, '').trim();
@@ -535,10 +992,9 @@ a[href*="netlify.com" i] {
       }
     }
 
-    function runCalculation() {
+    function runCalculation(saveToHistory = false) {
       const raw = document.getElementById('totalInput').value;
       const total = parseAmount(raw);
-
       if (total <= 0) {
         showToast('Enter a valid total amount (e.g. 4lakh, 1700000)');
         return;
@@ -568,6 +1024,20 @@ a[href*="netlify.com" i] {
       animateVal('prof4', formatTK(p4));
       animateVal('totalProfitBox', formatTK(totalProfit));
       animateVal('totalPercentBox', totalPercent + ' %');
+
+      if (saveToHistory && currentUser) {
+        const key = 'gtc_history_' + currentUser.id;
+        const hist = safeGet(key, []);
+        hist.unshift({
+          id: Date.now(),
+          date: new Date().toLocaleString(),
+          total, t1, p1, t2, p2, t3, p3, t4, p4,
+          totalProfit,
+          totalPercent
+        });
+        safeSet(key, hist.slice(0, 100));
+        showToast('Result saved to History');
+      }
     }
 
     function restartCalculator() {
@@ -581,151 +1051,452 @@ a[href*="netlify.com" i] {
       showToast('Calculator reset');
     }
 
-    function saveComment() {
-      const input = document.getElementById('commentInput');
-      const val = input.value.trim();
-      if (!val) return showToast('Write something first!');
-
-      const comments = safeGet('gtc_comments', []);
-      comments.unshift({
-        id: Date.now(),
-        text: val,
-        at: new Date().toLocaleString()
-      });
-      safeSet('gtc_comments', comments.slice(0, 50));
-      input.value = '';
-      document.getElementById('commentMsg').textContent = '✓ Comment posted';
-      setTimeout(() => document.getElementById('commentMsg').textContent = '', 2500);
-      renderComments();
-    }
-
-    function renderComments() {
-      const list = document.getElementById('commentList');
-      const comments = safeGet('gtc_comments', []);
-      if (!comments.length) { list.innerHTML = ''; return; }
-      list.innerHTML = comments.map(c =>
-        `<div class="comment-item">${escapeHtml(c.text)}<div class="comment-meta">${c.at}</div></div>`
-      ).join('');
-    }
-
-    function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      })[m]);
-    }
-
-    function openProfilePlaceholder() {
-      document.getElementById('profileModal').classList.remove('hidden');
-    }
-    function closeProfilePlaceholder() {
-      document.getElementById('profileModal').classList.add('hidden');
-    }
-
-let deferredPrompt = null;
-let pwaAutoTimer = null;
-
-function hideNetlifyBadge() {
-  const kill = () => {
-    document.querySelectorAll('iframe').forEach(el => el.remove());
-
-    document.querySelectorAll('body > div, body > section, body > aside, html > div, netlify-badge, netlify-drawer, netlify-promo, netlify-toolbar').forEach(el => {
-      if (['profileModal', 'pwaPopup', 'toast'].includes(el.id)) return;
-      if (el.classList && (el.classList.contains('main-container') || el.classList.contains('top-bar'))) return;
-      const txt = (el.textContent || '').toLowerCase();
-      const meta = ((el.tagName || '') + ' ' + (el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '')).toLowerCase();
-      if (
-        meta.includes('netlify') ||
-        txt.includes('powered by netlify') ||
-        txt.includes('build your own site with netlify') ||
-        txt.includes('drop a site you already have')
-      ) {
-        el.remove();
+    // ================= HISTORY =================
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      if (!currentUser) { list.innerHTML = ''; return; }
+      const hist = safeGet('gtc_history_' + currentUser.id, []);
+      if (!hist.length) {
+        list.innerHTML = `<div class="profile-card" style="text-align:center; color:var(--muted);">No calculation history yet.<br>Calculate an amount and press Done / OK.</div>`;
+        return;
       }
-    });
+      list.innerHTML = hist.map((item, idx) => `
+        <div class="history-row" onclick="openHistoryDetail(${item.id})">
+          <div class="history-top">
+            <span>#${idx + 1} • ${escapeHtml(item.date)}</span>
+            <span>${item.totalPercent}%</span>
+          </div>
+          <div class="history-main">
+            <span>Amount: ${formatTK(item.total)}</span>
+            <span class="history-profit">Profit: ${formatTK(item.totalProfit)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
 
-    document.querySelectorAll('*').forEach(el => {
-      if (el.shadowRoot) {
-        const txt = (el.shadowRoot.textContent || '').toLowerCase();
-        if (txt.includes('powered by netlify') || txt.includes('build your own site with netlify')) {
-          el.remove();
+    function openHistoryDetail(id) {
+      if (!currentUser) return;
+      const hist = safeGet('gtc_history_' + currentUser.id, []);
+      const item = hist.find(h => h.id === id);
+      if (!item) return;
+
+      const rows = [];
+      if (item.t1 > 0) rows.push(['Tier 1 (5%)', `${formatTK(item.t1)} → ${formatTK(item.p1)}`]);
+      if (item.t2 > 0) rows.push(['Tier 2 (10%)', `${formatTK(item.t2)} → ${formatTK(item.p2)}`]);
+      if (item.t3 > 0) rows.push(['Tier 3 (15%)', `${formatTK(item.t3)} → ${formatTK(item.p3)}`]);
+      if (item.t4 > 0) rows.push(['Tier 4 (20%)', `${formatTK(item.t4)} → ${formatTK(item.p4)}`]);
+
+      document.getElementById('modalContent').innerHTML = `
+        <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">${escapeHtml(item.date)}</p>
+        <div class="detail-line"><span>Total Entry</span><span>${formatTK(item.total)}</span></div>
+        ${rows.map(r => `<div class="detail-line"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}
+        <div class="detail-line"><span>Total Profit</span><span style="color:var(--gold)">${formatTK(item.totalProfit)}</span></div>
+        <div class="detail-line"><span>Total % of Total Amount</span><span style="color:var(--blue)">${item.totalPercent}%</span></div>
+      `;
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModal').classList.add('hidden');
+    }
+
+    // ================= LINKED ACCOUNTS =================
+    async function renderLinkedAccounts() {
+      const box = document.getElementById('linkedAccountsBox');
+      if (!initSupabase() || !currentUser) {
+        box.innerHTML = `<p style="color:var(--muted);">Sign in online to manage linked accounts.</p>`;
+        return;
+      }
+      if (!navigator.onLine) {
+        box.innerHTML = `<p style="color:var(--muted);">Internet connection required to manage linked accounts.</p>`;
+        return;
+      }
+      box.innerHTML = `<p style="color:var(--muted);">Loading...</p>`;
+      try {
+        const { data, error } = await supabaseClient.auth.getUserIdentities();
+        if (error || !data) {
+          box.innerHTML = `<p style="color:var(--muted);">Unable to load identities.</p>`;
+          return;
         }
+        const identities = data.identities || [];
+        const hasProvider = (p) => identities.some(i => i.provider === p);
+
+        const providers = [
+          { key: 'email', label: '📧 Email' },
+          { key: 'google', label: '🔵 Google' },
+          { key: 'facebook', label: '🔷 Facebook' }
+        ];
+
+        box.innerHTML = providers.map(p => {
+          const linked = hasProvider(p.key);
+          const isOnly = linked && identities.length <= 1;
+          return `
+            <div class="linked-row">
+              <span>${p.label}</span>
+              <div>
+                ${linked
+                  ? (isOnly
+                      ? `<span class="badge-ok">Connected</span>`
+                      : `<span class="badge-ok">Connected</span> <button class="resend-btn" style="color:#f87171" onclick="unlinkProvider('${p.key}')">Unlink</button>`)
+                  : `<button class="resend-btn" onclick="linkProvider('${p.key}')">Link</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        box.innerHTML = `<p style="color:var(--muted);">Network error loading linked accounts.</p>`;
       }
+    }
+
+    async function linkProvider(provider) {
+      if (!navigator.onLine) return showToast('Internet connection required to link accounts.');
+      if (!initSupabase()) return;
+
+      if (provider === 'email') {
+        openSubpage('sub-email');
+        return;
+      }
+      try {
+        const { error } = await supabaseClient.auth.linkIdentity({
+          provider: provider,
+          options: { redirectTo: window.location.origin + '/' }
+        });
+        if (error) showToast(error.message || 'Could not link account.');
+      } catch (e) {
+        showToast('This account may already be linked to another user.');
+      }
+    }
+
+    async function unlinkProvider(provider) {
+      if (!navigator.onLine) return showToast('Internet connection required.');
+      if (!initSupabase()) return;
+      try {
+        const { data } = await supabaseClient.auth.getUserIdentities();
+        const identities = (data && data.identities) || [];
+        if (identities.length <= 1) return showToast('At least one login method must stay connected.');
+        const target = identities.find(i => i.provider === provider);
+        if (!target) return;
+        const { error } = await supabaseClient.auth.unlinkIdentity(target);
+        if (error) return showToast(error.message || 'Could not unlink.');
+        showToast('Account unlinked.');
+        renderLinkedAccounts();
+      } catch (e) {
+        showToast('Failed to unlink account.');
+      }
+    }
+
+    // ================= CHANGE EMAIL =================
+    let pendingNewEmail = '';
+    async function requestEmailChange() {
+      if (!initSupabase() || !currentUser) return;
+      if (!navigator.onLine) return showToast('Internet connection required.');
+      const email = (document.getElementById('newEmailInput').value || '').trim().toLowerCase();
+      if (!email || !email.includes('@')) return showToast('Enter a valid new email address.');
+      pendingNewEmail = email;
+      try {
+        const { error } = await supabaseClient.auth.updateUser({ email: email });
+        if (error) return showToast(error.message || 'Could not send verification code.');
+        document.getElementById('emailChangeOtpBox').classList.remove('hidden');
+        showToast('Code sent to your new email (check Spam folder too).');
+      } catch (e) {
+        showToast('Network error.');
+      }
+    }
+
+    async function confirmEmailChange() {
+      if (!initSupabase() || !pendingNewEmail) return;
+      const token = (document.getElementById('emailChangeOtp').value || '').trim();
+      if (token.length !== 6) return showToast('Enter 6-digit OTP.');
+      try {
+        const { data, error } = await supabaseClient.auth.verifyOtp({
+          email: pendingNewEmail,
+          token: token,
+          type: 'email_change'
+        });
+        if (error) {
+          const retry = await supabaseClient.auth.verifyOtp({ email: pendingNewEmail, token, type: 'email' });
+          if (retry.error) return showToast('Invalid or expired code.');
+          if (retry.data && retry.data.user) saveCachedUser(retry.data.user);
+        } else if (data && data.user) {
+          saveCachedUser(data.user);
+        }
+        refreshProfileUI();
+        showToast('Email updated successfully!');
+        openSubpage('sub-profile');
+      } catch (e) {
+        showToast('Verification failed.');
+      }
+    }
+
+    // ================= CHANGE / SET PASSWORD =================
+    let reauthVerified = false;
+    async function sendPasswordReauthOtp() {
+      if (!initSupabase() || !currentUser || !currentUser.email) {
+        return showToast('No email linked to this account.');
+      }
+      if (!navigator.onLine) return showToast('Internet connection required.');
+      try {
+        const { error } = await supabaseClient.auth.signInWithOtp({
+          email: currentUser.email,
+          options: { shouldCreateUser: false }
+        });
+        if (error) return showToast(error.message || 'Could not send OTP.');
+        document.getElementById('passOtpBox').classList.remove('hidden');
+        showToast('OTP sent to your registered email.');
+      } catch (e) {
+        showToast('Network error.');
+      }
+    }
+
+    async function verifyPasswordReauthOtp() {
+      if (!initSupabase() || !currentUser || !currentUser.email) return;
+      const token = (document.getElementById('passReauthOtp').value || '').trim();
+      if (token.length !== 6) return showToast('Enter 6-digit OTP.');
+      try {
+        const { data, error } = await supabaseClient.auth.verifyOtp({
+          email: currentUser.email,
+          token: token,
+          type: 'email'
+        });
+        if (error || !data.session) return showToast('Invalid or expired OTP.');
+        saveCachedUser(data.session.user);
+        reauthVerified = true;
+        document.getElementById('passNewBox').classList.remove('hidden');
+        showToast('Verified! Enter your new password.');
+      } catch (e) {
+        showToast('Verification failed.');
+      }
+    }
+
+    async function saveNewPassword() {
+      if (!initSupabase() || !reauthVerified) return showToast('Verify OTP first.');
+      const p1 = document.getElementById('newPassInput').value;
+      const p2 = document.getElementById('confirmPassInput').value;
+      if (p1.length < 6) return showToast('Password must be at least 6 characters.');
+      if (p1 !== p2) return showToast('Passwords do not match.');
+      try {
+        const { error } = await supabaseClient.auth.updateUser({ password: p1 });
+        if (error) return showToast(error.message || 'Could not update password.');
+        showToast('Password updated successfully!');
+        document.getElementById('passReauthOtp').value = '';
+        document.getElementById('newPassInput').value = '';
+        document.getElementById('confirmPassInput').value = '';
+        document.getElementById('passOtpBox').classList.add('hidden');
+        document.getElementById('passNewBox').classList.add('hidden');
+        reauthVerified = false;
+        openSubpage('sub-profile');
+      } catch (e) {
+        showToast('Failed to update password.');
+      }
+    }
+
+    // ================= ACCOUNT DETAILS & SHARE =================
+    function saveAccountDetails() {
+      if (!currentUser) return;
+      const name = (document.getElementById('editNameInput').value || '').trim();
+      if (!name) return showToast('Name cannot be empty.');
+      currentUser.name = name;
+      safeSet('gtc_cached_user', currentUser);
+      if (supabaseClient && navigator.onLine) {
+        supabaseClient.auth.updateUser({ data: { full_name: name } }).catch(() => {});
+      }
+      refreshProfileUI();
+      showToast('Account details saved.');
+    }
+
+    async function shareApp() {
+      const shareData = {
+        title: 'Gift Tax Calculator',
+        text: 'Check out Gift Tax Calculator app!',
+        url: 'https://gifttaxcalculator.netlify.app'
+      };
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+        } else {
+          await navigator.clipboard.writeText(shareData.url);
+          showToast('App link copied to clipboard!');
+        }
+      } catch (e) {}
+    }
+
+    // ================= PUBLIC COMMENTS =================
+    async function loadPublicComments() {
+      const cached = safeGet('gtc_public_comments_cache', []);
+      renderCommentsList(cached);
+
+      if (!initSupabase() || !navigator.onLine) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('comments')
+          .select('id, user_id, user_name, content, created_at')
+          .order('created_at', { ascending: false })
+          .limit(80);
+        if (!error && Array.isArray(data)) {
+          safeSet('gtc_public_comments_cache', data);
+          renderCommentsList(data);
+        }
+      } catch (e) {}
+    }
+
+    function renderCommentsList(comments) {
+      const list = document.getElementById('commentList');
+      if (!comments || !comments.length) {
+        list.innerHTML = `<div style="font-size:12.5px; color:var(--muted); text-align:center; padding:8px;">No comments yet. Be the first to share!</div>`;
+        return;
+      }
+      list.innerHTML = comments.map(c => {
+        const own = currentUser && c.user_id === currentUser.id;
+        const timeStr = c.created_at ? new Date(c.created_at).toLocaleString() : '';
+        return `
+          <div class="comment-item">
+            <div>${escapeHtml(c.content)}</div>
+            <div class="comment-meta">
+              <span>${escapeHtml(c.user_name || 'User')} • ${escapeHtml(timeStr)}</span>
+              ${own ? `<button class="del-cmt" onclick="deletePublicComment('${c.id}')">Delete</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function postPublicComment() {
+      const input = document.getElementById('commentInput');
+      const val = (input.value || '').trim();
+      const msgEl = document.getElementById('commentMsg');
+      msgEl.textContent = '';
+
+      if (!currentUser) {
+        msgEl.textContent = 'Please login to post a comment.';
+        return;
+      }
+      if (!val) return showToast('Write something first!');
+      if (!navigator.onLine) {
+        msgEl.textContent = 'Internet connection required to post public comments.';
+        return;
+      }
+      if (!initSupabase()) return;
+
+      try {
+        const payload = {
+          user_id: currentUser.id,
+          user_name: currentUser.name || (currentUser.email ? currentUser.email.split('@')[0] : 'User'),
+          content: val.slice(0, 500)
+        };
+        const { error } = await supabaseClient.from('comments').insert([payload]);
+        if (error) {
+          msgEl.textContent = 'Failed to post comment. Try again.';
+          return;
+        }
+        input.value = '';
+        msgEl.textContent = '✓ Comment posted';
+        setTimeout(() => { msgEl.textContent = ''; }, 2500);
+        loadPublicComments();
+      } catch (e) {
+        msgEl.textContent = 'Internet connection required to post public comments.';
+      }
+    }
+
+    async function deletePublicComment(id) {
+      if (!navigator.onLine || !initSupabase()) return showToast('Internet connection required.');
+      try {
+        const { error } = await supabaseClient.from('comments').delete().eq('id', id);
+        if (!error) {
+          showToast('Comment deleted.');
+          loadPublicComments();
+        }
+      } catch (e) {}
+    }
+
+    // ================= PWA & BADGE HIDER =================
+    function hideNetlifyBadge() {
+      const kill = () => {
+        document.querySelectorAll('iframe').forEach(el => el.remove());
+        document.querySelectorAll('body > div, body > section, body > aside, html > div, netlify-badge, netlify-drawer, netlify-promo, netlify-toolbar').forEach(el => {
+          if (['pwaPopup', 'toast', 'historyModal'].includes(el.id)) return;
+          if (el.classList && (el.classList.contains('main-container') || el.classList.contains('top-bar') || el.classList.contains('subpage') || el.classList.contains('auth-wrap') || el.classList.contains('modal-overlay'))) return;
+          const txt = (el.textContent || '').toLowerCase();
+          const meta = ((el.tagName || '') + ' ' + (el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '')).toLowerCase();
+          if (
+            meta.includes('netlify') ||
+            txt.includes('powered by netlify') ||
+            txt.includes('build your own site with netlify') ||
+            txt.includes('drop a site you already have')
+          ) {
+            el.remove();
+          }
+        });
+      };
+      kill();
+      let count = 0;
+      const timer = setInterval(() => {
+        kill();
+        if (++count >= 25) clearInterval(timer);
+      }, 500);
+      const obs = new MutationObserver(kill);
+      obs.observe(document.documentElement, { childList: true, subtree: true });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
     });
-  };
 
-  kill();
-  let count = 0;
-  const timer = setInterval(() => {
-    kill();
-    if (++count >= 30) clearInterval(timer);
-  }, 500);
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      closePwaPopup();
+      showToast('App installed on home screen!');
+    });
 
-  const obs = new MutationObserver(kill);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-}
+    function isStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
 
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-});
+    function triggerAppDownload() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+      } else if (isStandalone()) {
+        showToast('App is already installed');
+      } else {
+        showToast('Use browser menu → Add to Home Screen');
+      }
+    }
 
-window.addEventListener('appinstalled', () => {
-  deferredPrompt = null;
-  closePwaPopup(true);
-  showToast('App installed on home screen!');
-});
+    function closePwaPopup() {
+      const popup = document.getElementById('pwaPopup');
+      if (popup) popup.classList.add('hidden');
+      if (pwaAutoTimer) { clearTimeout(pwaAutoTimer); pwaAutoTimer = null; }
+      sessionStorage.setItem('gtc_pwa_skip', '1');
+    }
 
-function isStandalone() {
-  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-}
+    function installPwa() {
+      triggerAppDownload();
+      closePwaPopup();
+    }
 
-function triggerAppDownload() {
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
-  } else if (isStandalone()) {
-    showToast('App is already installed');
-  } else {
-    showToast('Use browser menu → Add to Home Screen');
-  }
-}
+    function checkPwaPopup() {
+      if (!isStandalone() && !sessionStorage.getItem('gtc_pwa_skip')) {
+        const popup = document.getElementById('pwaPopup');
+        if (popup) popup.classList.remove('hidden');
+        if (pwaAutoTimer) clearTimeout(pwaAutoTimer);
+        pwaAutoTimer = setTimeout(() => closePwaPopup(), 30000);
+      }
+    }
 
-function closePwaPopup(saveSkip = true) {
-  const popup = document.getElementById('pwaPopup');
-  if (popup) popup.classList.add('hidden');
-  if (pwaAutoTimer) {
-    clearTimeout(pwaAutoTimer);
-    pwaAutoTimer = null;
-  }
-  if (saveSkip) {
-    sessionStorage.setItem('gtc_pwa_skip', '1');
-  }
-}
+    // ================= INIT =================
+    window.addEventListener('DOMContentLoaded', () => {
+      hideNetlifyBadge();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js?v=3').catch(() => {});
+      }
+      restoreSession();
+    });
 
-function installPwa() {
-  triggerAppDownload();
-  closePwaPopup(true);
-}
-
-function checkPwaPopup() {
-  if (!isStandalone() && !sessionStorage.getItem('gtc_pwa_skip')) {
-    const popup = document.getElementById('pwaPopup');
-    if (popup) popup.classList.remove('hidden');
-    if (pwaAutoTimer) clearTimeout(pwaAutoTimer);
-    pwaAutoTimer = setTimeout(() => {
-      closePwaPopup(true);
-    }, 30000);
-  }
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-  hideNetlifyBadge();
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=2').catch(() => {});
-  }
-  renderComments();
-  setTimeout(checkPwaPopup, 1500);
-});
+    window.addEventListener('online', () => {
+      if (supabaseClient) loadPublicComments();
+    });
   </script>
 </body>
 </html>
