@@ -1,9 +1,20 @@
-const CACHE_NAME = 'gift-tax-v2';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'gift-tax-v3';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './privacy.html',
+  './terms.html',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) => {
+      return Promise.all(
+        ASSETS.map(url => cache.add(url).catch(() => {}))
+      );
+    })
   );
   self.skipWaiting();
 });
@@ -25,7 +36,7 @@ self.addEventListener('fetch', (e) => {
       return fetch(e.request)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
+          caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
           return res;
         })
         .catch(() => caches.match('./index.html'));
