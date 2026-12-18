@@ -277,15 +277,16 @@
       .box-value { font-size: 12px; }
       .arrow-h { font-size: 14px; }
     }
-    /* Hide Netlify injected badge */
-#netlify-badge,
+/* Strongly hide Netlify injected promo/badge & iframes */
 netlify-badge,
-[id*="netlify-badge"],
-[class*="netlify-badge"],
-iframe[src*="netlify"],
-iframe[name*="netlify"],
-iframe[id*="netlify"],
-a[href*="netlify.com"] {
+netlify-drawer,
+netlify-promo,
+netlify-toolbar,
+#netlify-badge,
+[id*="netlify" i],
+[class*="netlify" i],
+iframe,
+a[href*="netlify.com" i] {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
@@ -294,7 +295,24 @@ a[href*="netlify.com"] {
   height: 0 !important;
 }
 
-.pwa-popup { position: relative; padding-right: 44px; }
+.pwa-popup {
+  position: fixed !important;
+  top: 72px !important;
+  bottom: auto !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: calc(100% - 32px) !important;
+  max-width: 420px !important;
+  padding: 14px 44px 14px 16px !important;
+  z-index: 95 !important;
+  animation: slideDown 0.35s ease !important;
+}
+
+@keyframes slideDown {
+  from { top: -100px; opacity: 0; }
+  to { top: 72px; opacity: 1; }
+}
+
 .pwa-close {
   position: absolute;
   top: 6px;
@@ -607,21 +625,42 @@ let deferredPrompt = null;
 let pwaAutoTimer = null;
 
 function hideNetlifyBadge() {
-  const removeBadge = () => {
-    document.querySelectorAll(
-      'netlify-badge, #netlify-badge, [id*="netlify-badge"], [class*="netlify-badge"], iframe[src*="netlify"], iframe[name*="netlify"], iframe[id*="netlify"], a[href*="netlify.com"]'
-    ).forEach(el => {
+  const kill = () => {
+    document.querySelectorAll('iframe').forEach(el => el.remove());
+
+    document.querySelectorAll('body > div, body > section, body > aside, html > div, netlify-badge, netlify-drawer, netlify-promo, netlify-toolbar').forEach(el => {
+      if (['profileModal', 'pwaPopup', 'toast'].includes(el.id)) return;
+      if (el.classList && (el.classList.contains('main-container') || el.classList.contains('top-bar'))) return;
       const txt = (el.textContent || '').toLowerCase();
-      const meta = ((el.id || '') + ' ' + (el.className || '') + ' ' + (el.getAttribute('src') || '') + ' ' + (el.getAttribute('name') || '')).toLowerCase();
-      if (txt.includes('powered by netlify') || meta.includes('netlify')) {
-        el.style.setProperty('display', 'none', 'important');
-        el.style.setProperty('pointer-events', 'none', 'important');
+      const meta = ((el.tagName || '') + ' ' + (el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '')).toLowerCase();
+      if (
+        meta.includes('netlify') ||
+        txt.includes('powered by netlify') ||
+        txt.includes('build your own site with netlify') ||
+        txt.includes('drop a site you already have')
+      ) {
         el.remove();
       }
     });
+
+    document.querySelectorAll('*').forEach(el => {
+      if (el.shadowRoot) {
+        const txt = (el.shadowRoot.textContent || '').toLowerCase();
+        if (txt.includes('powered by netlify') || txt.includes('build your own site with netlify')) {
+          el.remove();
+        }
+      }
+    });
   };
-  removeBadge();
-  const obs = new MutationObserver(removeBadge);
+
+  kill();
+  let count = 0;
+  const timer = setInterval(() => {
+    kill();
+    if (++count >= 30) clearInterval(timer);
+  }, 500);
+
+  const obs = new MutationObserver(kill);
   obs.observe(document.documentElement, { childList: true, subtree: true });
 }
 
@@ -682,7 +721,7 @@ function checkPwaPopup() {
 window.addEventListener('DOMContentLoaded', () => {
   hideNetlifyBadge();
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=2').catch(() => {});
   }
   renderComments();
   setTimeout(checkPwaPopup, 1500);
