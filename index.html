@@ -338,7 +338,7 @@
       <div class="brand">
         <div class="brand-logo">📈</div>
         <h1>Gift Tax Calculator</h1>
-        <p>Tiered Profit Calculator</p>
+        <p>Tiered Tax Calculator</p>
       </div>
 
       <button class="btn-secondary" onclick="socialLogin('google')">
@@ -422,7 +422,7 @@
         </div>
         <div class="arrow-h">→</div>
         <div class="box profit-box">
-          <div class="box-title">5% Profit</div>
+          <div class="box-title">5% Tax</div>
           <div id="prof1" class="box-value"></div>
         </div>
 
@@ -438,7 +438,7 @@
         </div>
         <div class="arrow-h">→</div>
         <div class="box profit-box">
-          <div class="box-title">10% Profit</div>
+          <div class="box-title">10% Tax</div>
           <div id="prof2" class="box-value"></div>
         </div>
 
@@ -449,12 +449,12 @@
         <!-- Row 2 -->
         <div></div><div></div>
         <div class="box">
-          <div class="box-title">Max: 15,00,000 TK</div>
+          <div class="box-title">Max: 20,00,000 TK</div>
           <div id="mid3" class="box-value"></div>
         </div>
         <div class="arrow-h">→</div>
         <div class="box profit-box">
-          <div class="box-title">15% Profit</div>
+          <div class="box-title">15% Tax</div>
           <div id="prof3" class="box-value"></div>
         </div>
 
@@ -470,7 +470,7 @@
         </div>
         <div class="arrow-h">→</div>
         <div class="box profit-box">
-          <div class="box-title">20% Profit</div>
+          <div class="box-title">20% Tax</div>
           <div id="prof4" class="box-value"></div>
         </div>
 
@@ -481,12 +481,12 @@
         <!-- Row 4 -->
         <div></div><div></div>
         <div class="box total-profit-box">
-          <div class="box-title">Total Profit</div>
+          <div class="box-title">Total Tax</div>
           <div id="totalProfitBox" class="box-value"></div>
         </div>
         <div class="arrow-h">→</div>
         <div class="box total-percent-box">
-          <div class="box-title">Total % Profit of Total Amount</div>
+          <div class="box-title">Total % Tax of Total Amount</div>
           <div id="totalPercentBox" class="box-value"></div>
         </div>
       </div>
@@ -1006,7 +1006,7 @@
       let remaining = total;
       const t1 = Math.min(remaining, 500000); remaining -= t1;
       const t2 = Math.min(remaining, 1000000); remaining -= t2;
-      const t3 = Math.min(remaining, 1500000); remaining -= t3;
+      const t3 = Math.min(remaining, 2000000); remaining -= t3;
       const t4 = remaining;
 
       const p1 = Math.round(t1 * 0.05);
@@ -1071,7 +1071,7 @@
           </div>
           <div class="history-main">
             <span>Amount: ${formatTK(item.total)}</span>
-            <span class="history-profit">Profit: ${formatTK(item.totalProfit)}</span>
+            <span class="history-profit">Tax: ${formatTK(item.totalProfit)}</span>
           </div>
         </div>
       `).join('');
@@ -1084,17 +1084,17 @@
       if (!item) return;
 
       const rows = [];
-      if (item.t1 > 0) rows.push(['Tier 1 (5%)', `${formatTK(item.t1)} → ${formatTK(item.p1)}`]);
-      if (item.t2 > 0) rows.push(['Tier 2 (10%)', `${formatTK(item.t2)} → ${formatTK(item.p2)}`]);
-      if (item.t3 > 0) rows.push(['Tier 3 (15%)', `${formatTK(item.t3)} → ${formatTK(item.p3)}`]);
-      if (item.t4 > 0) rows.push(['Tier 4 (20%)', `${formatTK(item.t4)} → ${formatTK(item.p4)}`]);
+      if (item.t1 > 0) rows.push(['Tier 1 (5% Tax)', `${formatTK(item.t1)} → ${formatTK(item.p1)}`]);
+      if (item.t2 > 0) rows.push(['Tier 2 (10% Tax)', `${formatTK(item.t2)} → ${formatTK(item.p2)}`]);
+      if (item.t3 > 0) rows.push(['Tier 3 (15% Tax)', `${formatTK(item.t3)} → ${formatTK(item.p3)}`]);
+      if (item.t4 > 0) rows.push(['Tier 4 (20% Tax)', `${formatTK(item.t4)} → ${formatTK(item.p4)}`]);
 
       document.getElementById('modalContent').innerHTML = `
         <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">${escapeHtml(item.date)}</p>
         <div class="detail-line"><span>Total Entry</span><span>${formatTK(item.total)}</span></div>
         ${rows.map(r => `<div class="detail-line"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}
-        <div class="detail-line"><span>Total Profit</span><span style="color:var(--gold)">${formatTK(item.totalProfit)}</span></div>
-        <div class="detail-line"><span>Total % of Total Amount</span><span style="color:var(--blue)">${item.totalPercent}%</span></div>
+        <div class="detail-line"><span>Total Tax</span><span style="color:var(--gold)">${formatTK(item.totalProfit)}</span></div>
+        <div class="detail-line"><span>Total % Tax of Total Amount</span><span style="color:var(--blue)">${item.totalPercent}%</span></div>
       `;
       document.getElementById('historyModal').classList.remove('hidden');
     }
@@ -1492,7 +1492,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       hideNetlifyBadge();
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js?v=4').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=5').catch(() => {});
       }
       restoreSession();
     });
