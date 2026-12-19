@@ -329,12 +329,74 @@
       .box-value { font-size: 12px; }
       .arrow-h { font-size: 14px; }
     }
+
+    /* PUBLIC LANDING PAGE */
+.landing-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+.landing-card {
+  width: 100%;
+  max-width: 440px;
+  background: rgba(17,28,45,0.95);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 28px 22px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+}
+.landing-card h1 {
+  font-size: 23px;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.landing-card p {
+  font-size: 14px;
+  color: #cbd5e1;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+.landing-links {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 16px 0 20px;
+  font-size: 13px;
+}
+.landing-links a {
+  color: var(--blue);
+  text-decoration: none;
+  font-weight: 600;
+}
+.landing-links a:hover { text-decoration: underline; }
+    
   </style>
 </head>
 <body>
 
+  <!-- ================= PUBLIC LANDING SCREEN ================= -->
+<div id="screen-landing" class="landing-wrap">
+  <div class="landing-card">
+    <div class="brand-logo" style="margin:0 auto 12px;">📈</div>
+    <h1>Gift Tax Calculator</h1>
+    <p>
+      A simple, offline-ready tiered tax calculator. Split any amount across
+      fixed tax brackets (5%, 10%, 15%, 20%) instantly and keep your calculation history private on your device.
+    </p>
+    <div class="landing-links">
+      <a href="./privacy.html">Privacy Policy</a>
+      <span style="color:#475569;">•</span>
+      <a href="./terms.html">Terms of Service</a>
+    </div>
+    <button class="btn-primary" onclick="showAuthScreen()">Get Started / Login</button>
+  </div>
+</div>
+  
   <!-- ================= AUTH SCREEN ================= -->
-  <div id="screen-auth" class="auth-wrap">
+  <div id="screen-auth" class="auth-wrap hidden">
     <div class="auth-card">
       <div class="brand">
         <div class="brand-logo">📈</div>
@@ -735,21 +797,30 @@
     }
 
     function enterHome() {
-      document.getElementById('screen-auth').classList.add('hidden');
-      document.getElementById('screen-home').classList.remove('hidden');
-      document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
-      refreshProfileUI();
-      renderHistory();
-      loadPublicComments();
-      setTimeout(checkPwaPopup, 1200);
+  document.getElementById('screen-landing').classList.add('hidden');
+  document.getElementById('screen-auth').classList.add('hidden');
+  document.getElementById('screen-home').classList.remove('hidden');
+  document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
+  refreshProfileUI();
+  renderHistory();
+  loadPublicComments();
+  setTimeout(checkPwaPopup, 1200);
     }
 
     function showAuthScreen() {
-      document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
-      document.getElementById('screen-home').classList.add('hidden');
-      document.getElementById('screen-auth').classList.remove('hidden');
-      cancelOtpView();
-    }
+  document.getElementById('screen-landing').classList.add('hidden');
+  document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
+  document.getElementById('screen-home').classList.add('hidden');
+  document.getElementById('screen-auth').classList.remove('hidden');
+  cancelOtpView();
+}
+
+function showLandingScreen() {
+  document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
+  document.getElementById('screen-home').classList.add('hidden');
+  document.getElementById('screen-auth').classList.add('hidden');
+  document.getElementById('screen-landing').classList.remove('hidden');
+}
 
     async function restoreSession() {
       const cached = safeGet('gtc_cached_user', null);
@@ -763,7 +834,7 @@
 
       if (!initSupabase()) {
         if (cached && cached.id) enterHome();
-        else showAuthScreen();
+        else showLandingScreen();
         return;
       }
 
@@ -779,7 +850,7 @@
       if (cached && cached.id) {
         enterHome();
       } else {
-        showAuthScreen();
+        showLandingScreen();
       }
 
       supabaseClient.auth.onAuthStateChange((event, session) => {
@@ -788,7 +859,7 @@
           enterHome();
         } else if (event === 'SIGNED_OUT') {
           clearCachedUser();
-          showAuthScreen();
+          showLandingScreen();
         } else if (event === 'USER_UPDATED' && session && session.user) {
           saveCachedUser(session.user);
           refreshProfileUI();
@@ -936,7 +1007,7 @@
       clearCachedUser();
       clearResendTimer();
       history.replaceState(null, '', window.location.pathname);
-      showAuthScreen();
+      showLandingScreen();
       showToast('Logged out.');
     }
 
@@ -1493,7 +1564,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       hideNetlifyBadge();
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js?v=5').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=6').catch(() => {});
       }
       restoreSession();
     });
