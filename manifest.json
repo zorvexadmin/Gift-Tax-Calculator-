@@ -1,7 +1,7 @@
 {
   "name": "Gift Tax Calculator",
   "short_name": "GiftTax",
-  "description": "Tiered profit calculator with offline support.",
+  "description": "Tiered tax calculator with offline support.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
