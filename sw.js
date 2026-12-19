@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gift-tax-v4';
+const CACHE_NAME = 'gift-tax-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -41,13 +41,11 @@ self.addEventListener('fetch', (e) => {
 
   const url = new URL(e.request.url);
 
-  // Never cache live Supabase API / Auth requests
   if (url.hostname.includes('supabase.co')) {
     e.respondWith(fetch(e.request).catch(() => new Response('', { status: 503 })));
     return;
   }
 
-  // Cache-first for app shell, icons, and CDN library
   e.respondWith(
     caches.match(e.request).then((cached) => {
       if (cached) return cached;
