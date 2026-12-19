@@ -928,10 +928,15 @@ function showLandingScreen() {
 
       try {
         const { error } = await supabaseClient.auth.signInWithOtp({
-          email: email,
-          options: { shouldCreateUser: true }
-        });
-        if (error) return showToast(error.message || 'Failed to send code.');
+  email: email,
+  options: { shouldCreateUser: mode === 'signup' }
+});
+if (error) {
+  if (mode === 'login' && /signups not allowed|user not found/i.test(error.message || '')) {
+    return showToast('No account found with this email. Please create an account first.');
+  }
+  return showToast(error.message || 'Failed to send code.');
+}
         document.getElementById('auth-login-view').classList.add('hidden');
         document.getElementById('auth-signup-view').classList.add('hidden');
         document.getElementById('auth-otp-view').classList.remove('hidden');
@@ -946,11 +951,16 @@ function showLandingScreen() {
       if (!pendingOtpEmail || !supabaseClient) return;
       if (!navigator.onLine) return showToast('Internet connection required.');
       try {
-        const { error } = await supabaseClient.auth.signInWithOtp({
-          email: pendingOtpEmail,
-          options: { shouldCreateUser: true }
-        });
-        if (error) return showToast(error.message || 'Failed to resend.');
+      const { error } = await supabaseClient.auth.signInWithOtp({
+  email: pendingOtpEmail,
+  options: { shouldCreateUser: pendingOtpMode === 'signup' }
+});
+if (error) {
+  if (pendingOtpMode === 'login' && /signups not allowed|user not found/i.test(error.message || '')) {
+    return showToast('No account found with this email. Please create an account first.');
+  }
+  return showToast(error.message || 'Failed to resend.');
+}
         startResendTimer();
         showToast('New code sent!');
       } catch (e) {
@@ -1564,7 +1574,7 @@ function showLandingScreen() {
     window.addEventListener('DOMContentLoaded', () => {
       hideNetlifyBadge();
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js?v=6').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=7').catch(() => {});
       }
       restoreSession();
     });
