@@ -602,7 +602,7 @@
   <div id="sub-profile" class="subpage hidden">
     <div class="subpage-inner">
       <div class="subpage-header">
-        <button class="back-btn" onclick="closeSubpage()">←</button>
+        <button class="back-btn" onclick="goBackSubpage()">←</button>
         <h2>Profile & Settings</h2>
       </div>
 
@@ -640,7 +640,7 @@
   <div id="sub-history" class="subpage hidden">
     <div class="subpage-inner">
       <div class="subpage-header">
-        <button class="back-btn" onclick="openSubpage('sub-profile')">←</button>
+        <button class="back-btn" onclick="goBackSubpage()">←</button>
         <h2>Calculation History</h2>
       </div>
       <div id="historyList"></div>
@@ -651,7 +651,7 @@
   <div id="sub-linked" class="subpage hidden">
     <div class="subpage-inner">
       <div class="subpage-header">
-        <button class="back-btn" onclick="openSubpage('sub-profile')">←</button>
+        <button class="back-btn" onclick="goBackSubpage()">←</button>
         <h2>Linked Accounts</h2>
       </div>
       <div class="profile-card" id="linkedAccountsBox">
@@ -667,7 +667,7 @@
   <div id="sub-email" class="subpage hidden">
     <div class="subpage-inner">
       <div class="subpage-header">
-        <button class="back-btn" onclick="openSubpage('sub-profile')">←</button>
+        <button class="back-btn" onclick="goBackSubpage()">←</button>
         <h2>Change Email Address</h2>
       </div>
       <div class="profile-card">
@@ -687,7 +687,7 @@
   <div id="sub-password" class="subpage hidden">
     <div class="subpage-inner">
       <div class="subpage-header">
-        <button class="back-btn" onclick="openSubpage('sub-profile')">←</button>
+        <button class="back-btn" onclick="goBackSubpage()">←</button>
         <h2>Change / Set Password</h2>
       </div>
       <div class="profile-card">
@@ -712,7 +712,7 @@
   <div id="sub-details" class="subpage hidden">
     <div class="subpage-inner">
       <div class="subpage-header">
-        <button class="back-btn" onclick="openSubpage('sub-profile')">←</button>
+        <button class="back-btn" onclick="goBackSubpage()">←</button>
         <h2>Account Details</h2>
       </div>
       <div class="profile-card">
@@ -819,17 +819,19 @@
   document.getElementById('screen-auth').classList.add('hidden');
   document.getElementById('screen-home').classList.remove('hidden');
   document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
+  history.replaceState({ view: 'home' }, '');
   refreshProfileUI();
   renderHistory();
   loadPublicComments();
   setTimeout(checkPwaPopup, 1200);
-    }
+}
 
-    function showAuthScreen() {
+function showAuthScreen() {
   document.getElementById('screen-landing').classList.add('hidden');
   document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
   document.getElementById('screen-home').classList.add('hidden');
   document.getElementById('screen-auth').classList.remove('hidden');
+  history.replaceState({ view: 'auth' }, '');
   cancelOtpView();
 }
 
@@ -838,6 +840,7 @@ function showLandingScreen() {
   document.getElementById('screen-home').classList.add('hidden');
   document.getElementById('screen-auth').classList.add('hidden');
   document.getElementById('screen-landing').classList.remove('hidden');
+  history.replaceState({ view: 'landing' }, '');
 }
 
     async function restoreSession() {
@@ -1171,16 +1174,47 @@ async function handleLogout() {
       document.getElementById('editNameInput').value = name;
     }
 
-    function openSubpage(id) {
-      document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
-      document.getElementById(id).classList.remove('hidden');
-      if (id === 'sub-history') renderHistory();
-      if (id === 'sub-linked') renderLinkedAccounts();
-    }
+    function showSubpageDirect(id) {
+  document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
+  const target = document.getElementById(id);
+  if (target) target.classList.remove('hidden');
+  if (id === 'sub-history') renderHistory();
+  if (id === 'sub-linked') renderLinkedAccounts();
+}
 
-    function closeSubpage() {
-      document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
-    }
+function closeAllSubpagesDirect() {
+  document.querySelectorAll('.subpage').forEach(p => p.classList.add('hidden'));
+}
+
+function openSubpage(id) {
+  showSubpageDirect(id);
+  if (!history.state || history.state.view !== 'subpage' || history.state.id !== id) {
+    history.pushState({ view: 'subpage', id: id }, '');
+  }
+}
+
+function closeSubpage() {
+  goBackSubpage();
+}
+
+function goBackSubpage() {
+  if (history.state && (history.state.view === 'subpage' || history.state.view === 'historyModal')) {
+    history.back();
+  } else {
+    closeAllSubpagesDirect();
+  }
+}
+
+window.addEventListener('popstate', (e) => {
+  const state = e.state;
+  if (state && state.view === 'subpage' && state.id) {
+    document.getElementById('historyModal').classList.add('hidden');
+    showSubpageDirect(state.id);
+  } else {
+    document.getElementById('historyModal').classList.add('hidden');
+    closeAllSubpagesDirect();
+  }
+});
 
     // ================= CALCULATOR =================
     function parseAmount(val) {
@@ -1317,13 +1351,20 @@ async function handleLogout() {
         <div class="detail-line"><span>Total Tax</span><span style="color:var(--gold)">${formatTK(item.totalProfit)}</span></div>
         <div class="detail-line"><span>Total % Tax of Total Amount</span><span style="color:var(--blue)">${item.totalPercent}%</span></div>
       `;
+      if (!history.state || history.state.view !== 'historyModal' || history.state.id !== id) {
+  history.pushState({ view: 'historyModal', id: id }, '');
+      }
       document.getElementById('historyModal').classList.remove('hidden');
     }
 
     function closeHistoryModal() {
-      document.getElementById('historyModal').classList.add('hidden');
+  if (history.state && history.state.view === 'historyModal') {
+    history.back();
+  } else {
+    document.getElementById('historyModal').classList.add('hidden');
+  }
     }
-
+    
     // ================= LINKED ACCOUNTS =================
     async function renderLinkedAccounts() {
       const box = document.getElementById('linkedAccountsBox');
@@ -1447,7 +1488,7 @@ async function handleLogout() {
         }
         refreshProfileUI();
         showToast('Email updated successfully!');
-        openSubpage('sub-profile');
+        goBackSubpage();
       } catch (e) {
         showToast('Verification failed.');
       }
@@ -1509,7 +1550,7 @@ async function handleLogout() {
         document.getElementById('passOtpBox').classList.add('hidden');
         document.getElementById('passNewBox').classList.add('hidden');
         reauthVerified = false;
-        openSubpage('sub-profile');
+        goBackSubpage();
       } catch (e) {
         showToast('Failed to update password.');
       }
@@ -1713,7 +1754,7 @@ async function handleLogout() {
     window.addEventListener('DOMContentLoaded', () => {
       hideNetlifyBadge();
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js?v=12').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=13').catch(() => {});
       }
       restoreSession();
     });
