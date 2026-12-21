@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gift-tax-v7';
+const CACHE_NAME = 'gift-tax-v9';
 const ASSETS = [
   './',
   './index.html',
