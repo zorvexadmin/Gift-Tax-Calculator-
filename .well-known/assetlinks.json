@@ -3,6 +3,8 @@
   "target": {
     "namespace": "android_app",
     "package_name": "com.zorvex.gifttaxcalculator",
-    "sha256_cert_fingerprints": ["REPLACE_WITH_SHA256"]
+    "sha256_cert_fingerprints": [
+      "69:4A:CF:E8:FC:D7:71:91:44:9A:A9:EB:5E:CC:E1:4A:3A:90:DE:9E:3E:08:DE:BB:D4:9A:A1:2D:65:2C:F8:D9"
+    ]
   }
 }]
