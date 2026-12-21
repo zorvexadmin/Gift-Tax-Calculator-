@@ -396,58 +396,76 @@
 </div>
   
   <!-- ================= AUTH SCREEN ================= -->
-  <div id="screen-auth" class="auth-wrap hidden">
-    <div class="auth-card">
-      <div class="brand">
-        <div class="brand-logo">📈</div>
-        <h1>Gift Tax Calculator</h1>
-        <p>Tiered Tax Calculator</p>
+<div id="screen-auth" class="auth-wrap hidden">
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-logo">📈</div>
+      <h1>Gift Tax Calculator</h1>
+      <p>Tiered Tax Calculator</p>
+    </div>
+
+    <button class="btn-secondary" onclick="socialLogin('google')">
+      🔵 Continue with Google
+    </button>
+    <button class="btn-secondary" onclick="socialLogin('facebook')">
+      🔷 Continue with Facebook
+    </button>
+
+    <div class="divider">OR EMAIL LOGIN / SIGN UP</div>
+
+    <!-- Login View -->
+    <div id="auth-login-view">
+      <input id="loginEmail" type="email" placeholder="Enter your Email address" />
+      <input id="loginPassword" type="password" placeholder="Enter your Password" style="margin-top:8px;" />
+      <button class="btn-primary" onclick="loginWithPasswordAndOtp()">Login</button>
+      <div class="auth-link" style="margin-top:8px;">
+        <span onclick="startForgotPassword()">Forgot Password?</span>
       </div>
-
-      <button class="btn-secondary" onclick="socialLogin('google')">
-        🔵 Continue with Google
-      </button>
-      <button class="btn-secondary" onclick="socialLogin('facebook')">
-        🔷 Continue with Facebook
-      </button>
-
-      <div class="divider">OR EMAIL OTP</div>
-
-      <div id="auth-login-view">
-        <input id="loginEmail" type="email" placeholder="Enter your Email address" />
-        <button class="btn-primary" onclick="sendEmailOtp('login')">Send Verification Code</button>
-        <div class="auth-link">
-          New here? <span onclick="toggleAuthView('signup')">Create Account</span>
-        </div>
-      </div>
-
-      <div id="auth-signup-view" class="hidden">
-        <input id="signupEmail" type="email" placeholder="Enter your Email to Sign Up" />
-        <button class="btn-primary" onclick="sendEmailOtp('signup')">Send Verification Code</button>
-        <div class="auth-link">
-          Already have an account? <span onclick="toggleAuthView('login')">Login</span>
-        </div>
-      </div>
-
-      <div id="auth-otp-view" class="hidden">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">
-          Code sent to: <strong id="otpTargetEmail" style="color:var(--gold);"></strong>
-        </p>
-        <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP code" />
-        <button class="btn-primary" onclick="verifyEmailOtp()">Verify & Continue</button>
-        <div class="resend-row">
-          <span id="resendTimerText">Resend available in 05:00</span>
-          <button id="resendBtn" class="resend-btn" onclick="resendEmailOtp()" disabled>Resend Code</button>
-        </div>
-        <div class="helper-note">
-          Didn't receive the code? Please check your Spam / Junk folder.
-        </div>
-        <div class="auth-link">
-          <span onclick="cancelOtpView()">← Back</span>
-        </div>
+      <div class="auth-link">
+        New here? <span onclick="toggleAuthView('signup')">Create Account</span>
       </div>
     </div>
+
+    <!-- Signup View -->
+    <div id="auth-signup-view" class="hidden">
+      <input id="signupEmail" type="email" placeholder="Enter your Email to Sign Up" />
+      <button class="btn-primary" onclick="sendEmailOtp('signup')">Send Verification Code</button>
+      <div class="auth-link">
+        Already have an account? <span onclick="toggleAuthView('login')">Login</span>
+      </div>
+    </div>
+
+    <!-- OTP Verification View -->
+    <div id="auth-otp-view" class="hidden">
+      <p id="otpTitleText" style="font-size:13.5px; color:var(--gold); margin-bottom:6px; font-weight:600;"></p>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">
+        Code sent to: <strong id="otpTargetEmail" style="color:var(--gold);"></strong>
+      </p>
+      <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP code" />
+      <button class="btn-primary" onclick="verifyEmailOtp()">Verify & Continue</button>
+      <div class="resend-row">
+        <span id="resendTimerText">Resend available in 05:00</span>
+        <button id="resendBtn" class="resend-btn" onclick="resendEmailOtp()" disabled>Resend Code</button>
+      </div>
+      <div class="helper-note">
+        Didn't receive the code? Please check your Spam / Junk folder.
+      </div>
+      <div class="auth-link">
+        <span onclick="cancelOtpView()">← Back</span>
+      </div>
+    </div>
+
+    <!-- Set Password View -->
+    <div id="auth-setpass-view" class="hidden">
+      <p id="setPassTitle" style="font-size:13.5px; color:var(--gold); margin-bottom:8px; font-weight:600;">
+        Set your Password
+      </p>
+      <input id="setupPass1" type="password" placeholder="New Password (min 6 chars)" />
+      <input id="setupPass2" type="password" placeholder="Confirm Password" style="margin-top:8px;" />
+      <button class="btn-primary" onclick="saveSignupPassword()">Save Password & Continue</button>
+    </div>
   </div>
+</div>
 
   <!-- ================= MAIN HOME SCREEN ================= -->
   <div id="screen-home" class="hidden">
@@ -854,171 +872,292 @@ function showLandingScreen() {
       }
 
       supabaseClient.auth.onAuthStateChange((event, session) => {
-        if (event === 'SIGNED_IN' && session && session.user) {
-          saveCachedUser(session.user);
-          enterHome();
-        } else if (event === 'SIGNED_OUT') {
-          clearCachedUser();
-          showLandingScreen();
-        } else if (event === 'USER_UPDATED' && session && session.user) {
-          saveCachedUser(session.user);
-          refreshProfileUI();
-        }
-      });
+  if (suppressAutoEnter) return;
+  if (event === 'SIGNED_IN' && session && session.user) {
+    saveCachedUser(session.user);
+    enterHome();
+  } else if (event === 'SIGNED_OUT') {
+    clearCachedUser();
+    showLandingScreen();
+  } else if (event === 'USER_UPDATED' && session && session.user) {
+    saveCachedUser(session.user);
+    refreshProfileUI();
+  }
+});
     }
 
-    // ================= AUTH FLOWS =================
-    function toggleAuthView(mode) {
-      document.getElementById('auth-login-view').classList.toggle('hidden', mode !== 'login');
-      document.getElementById('auth-signup-view').classList.toggle('hidden', mode !== 'signup');
-      document.getElementById('auth-otp-view').classList.add('hidden');
+// ================= AUTH FLOWS =================
+let suppressAutoEnter = false;
+
+function toggleAuthView(mode) {
+  document.getElementById('auth-login-view').classList.toggle('hidden', mode !== 'login');
+  document.getElementById('auth-signup-view').classList.toggle('hidden', mode !== 'signup');
+  document.getElementById('auth-otp-view').classList.add('hidden');
+  document.getElementById('auth-setpass-view').classList.add('hidden');
+}
+
+function cancelOtpView() {
+  if (pendingOtpMode === 'login' && suppressAutoEnter && supabaseClient) {
+    suppressAutoEnter = false;
+    supabaseClient.auth.signOut().catch(() => {});
+  }
+  document.getElementById('auth-otp-view').classList.add('hidden');
+  document.getElementById('auth-setpass-view').classList.add('hidden');
+  document.getElementById('auth-login-view').classList.remove('hidden');
+  document.getElementById('auth-signup-view').classList.add('hidden');
+  clearResendTimer();
+}
+
+function clearResendTimer() {
+  if (resendInterval) {
+    clearInterval(resendInterval);
+    resendInterval = null;
+  }
+}
+
+function startResendTimer() {
+  clearResendTimer();
+  resendSeconds = 300;
+  const textEl = document.getElementById('resendTimerText');
+  const btnEl = document.getElementById('resendBtn');
+  btnEl.disabled = true;
+
+  const update = () => {
+    const m = String(Math.floor(resendSeconds / 60)).padStart(2, '0');
+    const s = String(resendSeconds % 60).padStart(2, '0');
+    textEl.textContent = `Resend available in ${m}:${s}`;
+    if (resendSeconds <= 0) {
+      clearResendTimer();
+      textEl.textContent = 'You can resend the code now';
+      btnEl.disabled = false;
+    }
+    resendSeconds--;
+  };
+  update();
+  resendInterval = setInterval(update, 1000);
+}
+
+async function sendEmailOtp(mode) {
+  if (!initSupabase()) return;
+  const emailInput = document.getElementById('signupEmail');
+  const email = (emailInput.value || '').trim().toLowerCase();
+  if (!email || !email.includes('@')) {
+    return showToast('Please enter a valid Email address.');
+  }
+  if (!navigator.onLine) {
+    return showToast('Internet connection required to send verification code.');
+  }
+
+  pendingOtpEmail = email;
+  pendingOtpMode = 'signup';
+  document.getElementById('otpTargetEmail').textContent = email;
+  document.getElementById('otpInput').value = '';
+  document.getElementById('otpTitleText').textContent = 'Verify your Email to create account';
+
+  try {
+    const { error } = await supabaseClient.auth.signInWithOtp({
+      email: email,
+      options: { shouldCreateUser: true }
+    });
+    if (error) return showToast(error.message || 'Failed to send code.');
+    document.getElementById('auth-login-view').classList.add('hidden');
+    document.getElementById('auth-signup-view').classList.add('hidden');
+    document.getElementById('auth-setpass-view').classList.add('hidden');
+    document.getElementById('auth-otp-view').classList.remove('hidden');
+    startResendTimer();
+    showToast('Verification code sent!');
+  } catch (e) {
+    showToast('Network error while sending code.');
+  }
+}
+
+async function loginWithPasswordAndOtp() {
+  if (!initSupabase()) return;
+  const email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
+  const pass = document.getElementById('loginPassword').value || '';
+  if (!email || !email.includes('@')) return showToast('Please enter a valid Email address.');
+  if (!pass) return showToast('Please enter your Password.');
+  if (!navigator.onLine) return showToast('Internet connection required.');
+
+  try {
+    suppressAutoEnter = true;
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: pass
+    });
+    if (error) {
+      suppressAutoEnter = false;
+      return showToast('Invalid email or password.');
     }
 
-    function cancelOtpView() {
-      document.getElementById('auth-otp-view').classList.add('hidden');
-      document.getElementById('auth-login-view').classList.remove('hidden');
+    const { error: otpErr } = await supabaseClient.auth.signInWithOtp({
+      email: email,
+      options: { shouldCreateUser: false }
+    });
+    if (otpErr) {
+      suppressAutoEnter = false;
+      await supabaseClient.auth.signOut().catch(() => {});
+      return showToast(otpErr.message || 'Failed to send OTP.');
+    }
+
+    pendingOtpEmail = email;
+    pendingOtpMode = 'login';
+    document.getElementById('loginPassword').value = '';
+    document.getElementById('otpTargetEmail').textContent = email;
+    document.getElementById('otpInput').value = '';
+    document.getElementById('otpTitleText').textContent = 'Password verified! Enter OTP to complete login';
+    document.getElementById('auth-login-view').classList.add('hidden');
+    document.getElementById('auth-signup-view').classList.add('hidden');
+    document.getElementById('auth-setpass-view').classList.add('hidden');
+    document.getElementById('auth-otp-view').classList.remove('hidden');
+    startResendTimer();
+    showToast('OTP sent to your email!');
+  } catch (e) {
+    suppressAutoEnter = false;
+    showToast('Login failed. Check connection.');
+  }
+}
+
+async function startForgotPassword() {
+  if (!initSupabase()) return;
+  const email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
+  if (!email || !email.includes('@')) return showToast('Enter your Email above first.');
+  if (!navigator.onLine) return showToast('Internet connection required.');
+
+  try {
+    const { error } = await supabaseClient.auth.signInWithOtp({
+      email: email,
+      options: { shouldCreateUser: false }
+    });
+    if (error) return showToast('No account found with this email.');
+    pendingOtpEmail = email;
+    pendingOtpMode = 'reset';
+    document.getElementById('otpTargetEmail').textContent = email;
+    document.getElementById('otpInput').value = '';
+    document.getElementById('otpTitleText').textContent = 'Enter OTP to reset your Password';
+    document.getElementById('auth-login-view').classList.add('hidden');
+    document.getElementById('auth-signup-view').classList.add('hidden');
+    document.getElementById('auth-setpass-view').classList.add('hidden');
+    document.getElementById('auth-otp-view').classList.remove('hidden');
+    startResendTimer();
+    showToast('Reset code sent!');
+  } catch (e) {
+    showToast('Network error.');
+  }
+}
+
+async function resendEmailOtp() {
+  if (!pendingOtpEmail || !supabaseClient) return;
+  if (!navigator.onLine) return showToast('Internet connection required.');
+  try {
+    const { error } = await supabaseClient.auth.signInWithOtp({
+      email: pendingOtpEmail,
+      options: { shouldCreateUser: pendingOtpMode === 'signup' }
+    });
+    if (error) return showToast(error.message || 'Failed to resend.');
+    startResendTimer();
+    showToast('New code sent!');
+  } catch (e) {
+    showToast('Network error.');
+  }
+}
+
+async function verifyEmailOtp() {
+  if (!pendingOtpEmail || !supabaseClient) return;
+  const token = (document.getElementById('otpInput').value || '').trim();
+  if (token.length !== 6) return showToast('Enter the 6-digit verification code.');
+  if (!navigator.onLine) return showToast('Internet connection required to verify OTP.');
+
+  try {
+    suppressAutoEnter = true;
+    const { data, error } = await supabaseClient.auth.verifyOtp({
+      email: pendingOtpEmail,
+      token: token,
+      type: 'email'
+    });
+    suppressAutoEnter = false;
+
+    if (error || !data.session) {
+      return showToast('Invalid or expired verification code.');
+    }
+    saveCachedUser(data.session.user);
+    clearResendTimer();
+
+    if (pendingOtpMode === 'signup') {
+      document.getElementById('auth-login-view').classList.add('hidden');
       document.getElementById('auth-signup-view').classList.add('hidden');
-      clearResendTimer();
+      document.getElementById('auth-otp-view').classList.add('hidden');
+      document.getElementById('setPassTitle').textContent = 'Email verified! Set your Password';
+      document.getElementById('auth-setpass-view').classList.remove('hidden');
+      document.getElementById('setupPass1').value = '';
+      document.getElementById('setupPass2').value = '';
+      showToast('Email verified! Set your password.');
+    } else if (pendingOtpMode === 'reset') {
+      document.getElementById('auth-login-view').classList.add('hidden');
+      document.getElementById('auth-signup-view').classList.add('hidden');
+      document.getElementById('auth-otp-view').classList.add('hidden');
+      document.getElementById('setPassTitle').textContent = 'OTP verified! Set your new Password';
+      document.getElementById('auth-setpass-view').classList.remove('hidden');
+      document.getElementById('setupPass1').value = '';
+      document.getElementById('setupPass2').value = '';
+      showToast('OTP verified! Enter new password.');
+    } else {
+      enterHome();
+      showToast('Login successful!');
     }
-
-    function clearResendTimer() {
-      if (resendInterval) {
-        clearInterval(resendInterval);
-        resendInterval = null;
-      }
-    }
-
-    function startResendTimer() {
-      clearResendTimer();
-      resendSeconds = 300;
-      const textEl = document.getElementById('resendTimerText');
-      const btnEl = document.getElementById('resendBtn');
-      btnEl.disabled = true;
-
-      const update = () => {
-        const m = String(Math.floor(resendSeconds / 60)).padStart(2, '0');
-        const s = String(resendSeconds % 60).padStart(2, '0');
-        textEl.textContent = `Resend available in ${m}:${s}`;
-        if (resendSeconds <= 0) {
-          clearResendTimer();
-          textEl.textContent = 'You can resend the code now';
-          btnEl.disabled = false;
-        }
-        resendSeconds--;
-      };
-      update();
-      resendInterval = setInterval(update, 1000);
-    }
-
-    async function sendEmailOtp(mode) {
-      if (!initSupabase()) return;
-      const emailInput = mode === 'signup' ? document.getElementById('signupEmail') : document.getElementById('loginEmail');
-      const email = (emailInput.value || '').trim().toLowerCase();
-      if (!email || !email.includes('@')) {
-        return showToast('Please enter a valid Email address.');
-      }
-      if (!navigator.onLine) {
-        return showToast('Internet connection required to send verification code.');
-      }
-
-      pendingOtpEmail = email;
-      pendingOtpMode = mode;
-      document.getElementById('otpTargetEmail').textContent = email;
-      document.getElementById('otpInput').value = '';
-
-      try {
-        const { error } = await supabaseClient.auth.signInWithOtp({
-  email: email,
-  options: { shouldCreateUser: mode === 'signup' }
-});
-if (error) {
-  if (mode === 'login' && /signups not allowed|user not found/i.test(error.message || '')) {
-    return showToast('No account found with this email. Please create an account first.');
+  } catch (e) {
+    suppressAutoEnter = false;
+    showToast('Verification failed. Check connection.');
   }
-  return showToast(error.message || 'Failed to send code.');
 }
-        document.getElementById('auth-login-view').classList.add('hidden');
-        document.getElementById('auth-signup-view').classList.add('hidden');
-        document.getElementById('auth-otp-view').classList.remove('hidden');
-        startResendTimer();
-        showToast('Verification code sent!');
-      } catch (e) {
-        showToast('Network error while sending code.');
-      }
-    }
 
-    async function resendEmailOtp() {
-      if (!pendingOtpEmail || !supabaseClient) return;
-      if (!navigator.onLine) return showToast('Internet connection required.');
-      try {
-      const { error } = await supabaseClient.auth.signInWithOtp({
-  email: pendingOtpEmail,
-  options: { shouldCreateUser: pendingOtpMode === 'signup' }
-});
-if (error) {
-  if (pendingOtpMode === 'login' && /signups not allowed|user not found/i.test(error.message || '')) {
-    return showToast('No account found with this email. Please create an account first.');
+async function saveSignupPassword() {
+  if (!initSupabase() || !currentUser) return;
+  const p1 = document.getElementById('setupPass1').value || '';
+  const p2 = document.getElementById('setupPass2').value || '';
+  if (p1.length < 6) return showToast('Password must be at least 6 characters.');
+  if (p1 !== p2) return showToast('Passwords do not match.');
+
+  try {
+    const { error } = await supabaseClient.auth.updateUser({ password: p1 });
+    if (error) return showToast(error.message || 'Could not save password.');
+    document.getElementById('setupPass1').value = '';
+    document.getElementById('setupPass2').value = '';
+    document.getElementById('auth-setpass-view').classList.add('hidden');
+    enterHome();
+    showToast('Account ready! Password saved.');
+  } catch (e) {
+    showToast('Failed to save password.');
   }
-  return showToast(error.message || 'Failed to resend.');
 }
-        startResendTimer();
-        showToast('New code sent!');
-      } catch (e) {
-        showToast('Network error.');
-      }
-    }
 
-    async function verifyEmailOtp() {
-      if (!pendingOtpEmail || !supabaseClient) return;
-      const token = (document.getElementById('otpInput').value || '').trim();
-      if (token.length !== 6) return showToast('Enter the 6-digit verification code.');
-      if (!navigator.onLine) return showToast('Internet connection required to verify OTP.');
+async function socialLogin(provider) {
+  if (!initSupabase()) return;
+  if (!navigator.onLine) {
+    return showToast('Internet connection required for social login.');
+  }
+  try {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: provider,
+      options: {
+        redirectTo: window.location.origin + '/'
+      }
+    });
+    if (error) showToast(error.message || `Could not start ${provider} login.`);
+  } catch (e) {
+    showToast('Social login failed.');
+  }
+}
 
-      try {
-        const { data, error } = await supabaseClient.auth.verifyOtp({
-          email: pendingOtpEmail,
-          token: token,
-          type: 'email'
-        });
-        if (error || !data.session) {
-          return showToast('Invalid or expired verification code.');
-        }
-        saveCachedUser(data.session.user);
-        clearResendTimer();
-        enterHome();
-        showToast('Verified and logged in!');
-      } catch (e) {
-        showToast('Verification failed. Check connection.');
-      }
-    }
-
-    async function socialLogin(provider) {
-      if (!initSupabase()) return;
-      if (!navigator.onLine) {
-        return showToast('Internet connection required for social login.');
-      }
-      try {
-        const { error } = await supabaseClient.auth.signInWithOAuth({
-          provider: provider,
-          options: {
-            redirectTo: window.location.origin + '/'
-          }
-        });
-        if (error) showToast(error.message || `Could not start ${provider} login.`);
-      } catch (e) {
-        showToast('Social login failed.');
-      }
-    }
-
-    async function handleLogout() {
-      if (supabaseClient && navigator.onLine) {
-        try { await supabaseClient.auth.signOut(); } catch (e) {}
-      }
-      clearCachedUser();
-      clearResendTimer();
-      history.replaceState(null, '', window.location.pathname);
-      showLandingScreen();
-      showToast('Logged out.');
+async function handleLogout() {
+  if (supabaseClient && navigator.onLine) {
+    try { await supabaseClient.auth.signOut(); } catch (e) {}
+  }
+  clearCachedUser();
+  clearResendTimer();
+  history.replaceState(null, '', window.location.pathname);
+  showLandingScreen();
+  showToast('Logged out.');
     }
 
     // ================= PROFILE & SUBPAGES =================
@@ -1574,7 +1713,7 @@ if (error) {
     window.addEventListener('DOMContentLoaded', () => {
       hideNetlifyBadge();
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js?v=7').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=9').catch(() => {});
       }
       restoreSession();
     });
