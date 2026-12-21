@@ -1713,7 +1713,7 @@ async function handleLogout() {
     window.addEventListener('DOMContentLoaded', () => {
       hideNetlifyBadge();
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js?v=9').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=12').catch(() => {});
       }
       restoreSession();
     });
